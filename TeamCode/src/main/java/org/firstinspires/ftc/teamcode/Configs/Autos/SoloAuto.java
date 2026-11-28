@@ -42,6 +42,7 @@ public class SoloAuto implements AutoRoutine {
     private final Pose point3Start = poseFactory.of(8.5286, 7.0361, 180);
     private final Pose point3 = poseFactory.of(61.5704, 130, 90);
     private final Pose point3Control1 = poseFactory.of(22.9268, 91.2164, 0);
+    private final Pose point3Control2 = poseFactory.of(27.1943, 102.9631, 0);
     private final Pose point4 = poseFactory.of(46.78, 117, 90);
     private final Pose point5 = poseFactory.of(46.783, 129.2663, 90);
     private final Pose point6 = poseFactory.of(61.57, 130, 90);
@@ -167,9 +168,8 @@ public class SoloAuto implements AutoRoutine {
     }
 
     public Path path3() {
-        return Paths.curve(point3Start, point3Control1, point3).linear(point3Start, point3);
+        return Paths.curve(point3Start, point3Control1, point3Control2, point3).linear(point3Start, point3);
     }
-
     public Path path4() {
         return Paths.line(point3, point4).constant(point4);
     }
