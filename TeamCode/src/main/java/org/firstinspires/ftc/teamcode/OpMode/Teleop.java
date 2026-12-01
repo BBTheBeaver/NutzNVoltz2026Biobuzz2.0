@@ -70,6 +70,7 @@ public class Teleop extends OpMode {
     boolean reverseOn = false;
     boolean ramp_on = false;
     boolean lastFull = false; // field, outside loop()
+    boolean full;
 
 
     // ═════════════════════════ ZONES ═════════════════════════
@@ -94,7 +95,7 @@ public class Teleop extends OpMode {
         Scheduler.reset();
         telemetry.addData("Status", "Initialized");
 
-        flywheel = new Flywheel(robot.flywheel);
+        flywheel = new Flywheel(robot.flywheel, hardwareMap.voltageSensor.iterator().next());
         intake = new Intake(robot.intake);
         transfer = new Transfer(robot.transfer);
         ramp = new Ramp(robot.left_ramp_servo, robot.right_ramp_servo);
@@ -148,25 +149,6 @@ public class Teleop extends OpMode {
     public void loop() {
         robot.periodic();
         Scheduler.execute(); // runs anything scheduled — nothing's scheduled yet, but it's plugged in and ready
-
-        if(robot.follower.pose().x() < 23){
-            autoAngleOffset = 2;
-        }
-        else if(robot.follower.pose().x() < 47){
-            autoAngleOffset = 1;
-        }
-        else if(robot.follower.pose().x() < 72){
-            autoAngleOffset = 0;
-        }
-        else if(robot.follower.pose().x() < 95){
-            autoAngleOffset = -1;
-        }
-        else if(robot.follower.pose().x() < 118){
-            autoAngleOffset = -2;
-        }
-        else if(robot.follower.pose().x() < 141.5){
-            autoAngleOffset = -2;
-        }
 
         if (gamepad2.dpad_down) {
             robot.follower.setPose(m(RESET_GARDEN));
@@ -231,11 +213,15 @@ public class Teleop extends OpMode {
             transfer.reverse();
         }
 
-        boolean full = colorSensor.full();
+        full = intake.full();
 
         if(gamepad1.leftBumperWasPressed()){
             intakeOn = !intakeOn;
         }
+        if (full && !lastFull) {
+            intakeOn = false;
+        }
+        lastFull = full;
 
         if (gamepad1.left_trigger > 0.5) {
             intake.reverse();
@@ -245,12 +231,6 @@ public class Teleop extends OpMode {
             intake.on();
         } else {
             intake.off();
-        }
-
-        if (full) {
-            intakeLight.green();
-        } else {
-            intakeLight.red();
         }
         //endregion
 
@@ -270,10 +250,13 @@ public class Teleop extends OpMode {
         totalOffset = angleOffset + autoAngleOffset;
 
 
+        flywheel.setPIDF(flywheel.getVoltage());
+
         robot.flywheel.setVelocity(ShooterConstants.flywheelSpeed(aim.getDistanceToGoal()));
 
 
         //region Telemetry
+        telemetry.addData("Intake AMP: ", intake.getCurrent());
         telemetry.addData("Shooter RPM: ", robot.flywheel.getVelocity());
         telemetry.addData("Distance from goal: ", aim.getDistanceToGoal());
         telemetry.addData("X Pose: ", robot.follower.pose().x());

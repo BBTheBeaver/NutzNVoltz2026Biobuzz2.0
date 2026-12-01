@@ -9,6 +9,8 @@ import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
+
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.ivy.Command;
@@ -92,7 +94,7 @@ public class SoloAuto implements AutoRoutine {
     // ═════════════════════════ AUTO BUILD ═════════════════════════
 
     public Command build(Robot robot) {
-        Flywheel flywheel = new Flywheel(robot.flywheel);
+        Flywheel flywheel = new Flywheel(robot.flywheel, hardwareMap.voltageSensor.iterator().next());
         Intake intake = new Intake(robot.intake);
         Transfer transfer = new Transfer(robot.transfer);
         Ramp ramp = new Ramp(robot.left_ramp_servo, robot.right_ramp_servo);
