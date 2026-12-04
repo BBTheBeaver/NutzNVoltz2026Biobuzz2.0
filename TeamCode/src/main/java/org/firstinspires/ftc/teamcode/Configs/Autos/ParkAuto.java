@@ -5,6 +5,8 @@ import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
+
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.ivy.Command;
@@ -61,7 +63,7 @@ public class ParkAuto implements AutoRoutine {
 
     @Override
     public Command build(Robot robot) {
-        Flywheel flywheel = new Flywheel(robot.flywheel);
+        Flywheel flywheel = new Flywheel(robot.flywheel, hardwareMap.voltageSensor.iterator().next());
         Intake intake = new Intake(robot.intake);
         Ramp ramp = new Ramp(robot.left_ramp_servo, robot.right_ramp_servo);
 

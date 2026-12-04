@@ -16,7 +16,7 @@ import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.SwitchableLight;
-
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 import org.firstinspires.ftc.teamcode.pedro.PedroConstants;
 
 import java.util.List;
@@ -38,7 +38,7 @@ public class Robot {
     public final Servo shooterLight;
 
     // ───────────────────────── Hardware: Intake / Transfer ─────────────────────────
-    public final DcMotor intake;
+    public final DcMotorEx intake;
     public final DcMotor transfer;
     public final NormalizedColorSensor colorSensor;
     public final Servo intakeLight;
@@ -49,6 +49,8 @@ public class Robot {
 
     // ───────────────────────── Hardware: Vision ─────────────────────────
     public final Limelight3A limelight;
+
+    private double f = 11.7;
 
 
     // ═════════════════════════ CONSTRUCTOR ═════════════════════════
@@ -74,7 +76,7 @@ public class Robot {
 
 
         // ----- Non-drivetrain hardware init -----
-        intake = hw.get(DcMotor.class, "intake");
+        intake = hw.get(DcMotorEx.class, "intake");
         transfer = hw.get(DcMotor.class, "transfer");
 
         flywheel = hw.get(DcMotorEx.class, "flywheel");
@@ -92,7 +94,10 @@ public class Robot {
 
         intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         transfer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        transfer.setDirection(DcMotorSimple.Direction.REVERSE);
 
+
+        flywheel.setDirection(DcMotorSimple.Direction.REVERSE);
         flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(52.6, 0, 0, 11.7));
 

@@ -1,5 +1,10 @@
+
 package org.firstinspires.ftc.teamcode.OpMode;
+
 import static org.firstinspires.ftc.teamcode.Configs.Globals.Constants.*;
+import static org.firstinspires.ftc.teamcode.Configs.Globals.Constants.RESET_GOAL;
+import static org.firstinspires.ftc.teamcode.Configs.Globals.Constants.RESET_GARDEN;
+import static org.firstinspires.ftc.teamcode.Configs.Globals.Constants.RESET_TOP;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.drivetrain.DrivePowers;
@@ -17,7 +22,6 @@ import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Gate;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Intake;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Light;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Ramp;
-
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Transfer;
 import org.firstinspires.ftc.teamcode.Configs.Globals.PoseStorage;
 import org.firstinspires.ftc.teamcode.Configs.Globals.Robot;
@@ -30,7 +34,7 @@ import java.util.Objects;
 //@Disabled
 public class Teleop extends OpMode {
 
-    // ───────────────────────── Robot & subsystems ─────────────────────────
+    // ═════════════════════════ ROBOT & SUBSYSTEMS ═════════════════════════
     Robot robot;
     Flywheel flywheel;
     Intake intake;
@@ -42,40 +46,46 @@ public class Teleop extends OpMode {
     Light shooterLight;
     Aim aim;
 
-    // ───────────────────────── Alliance select ─────────────────────────
+
+    // ═════════════════════════ ALLIANCE SELECT ═════════════════════════
     final String[] options = {"Blue", "Red"};
     int selectedOption = 0;
     boolean upLast = false;
     boolean downLast = false;
     boolean isBlue;
 
-    // ───────────────────────── Drive / aiming ─────────────────────────
-    boolean  headingLock    = false;
+
+    // ═════════════════════════ DRIVE / AIMING ═════════════════════════
+    boolean headingLock = false;
     double[] goalPose = GOAL_POSE_BLUE;
     double turnPower;
     double flip;
+    int angleOffset;
+    int autoAngleOffset;
+    int totalOffset;
 
 
-    // ───────────────────────── Intake / ramp state ─────────────────────────
+    // ═════════════════════════ INTAKE / RAMP STATE ═════════════════════════
     boolean intakeOn = false;
     boolean reverseOn = false;
     boolean ramp_on = false;
-    boolean lastFull = false;   // field, outside loop()
+    boolean lastFull = false; // field, outside loop()
+    boolean full;
 
-    // ───────────────────────── Zones ─────────────────────────
+
+    // ═════════════════════════ ZONES ═════════════════════════
     boolean zone1;
     boolean zone2;
 
-    // ───────────────────────── Timer ─────────────────────────
+
+    // ═════════════════════════ TIMER ═════════════════════════
     ElapsedTime timer = new ElapsedTime();
     double secs;
-    double waitTime = 1.5;//Second
+    double waitTime = 1.5; //Second
 
-    // ───────────────────────── Pose mirroring ─────────────────────────
+
+    // ═════════════════════════ POSE MIRRORING ═════════════════════════
     private final PoseFactory mirroredFactory = PoseFactory.radians().mirrorX(70.75).mirrorY(70.75);
-
-
-
 
 
     // ═════════════════════════ INIT ═════════════════════════
@@ -85,7 +95,7 @@ public class Teleop extends OpMode {
         Scheduler.reset();
         telemetry.addData("Status", "Initialized");
 
-        flywheel = new Flywheel(robot.flywheel);
+        flywheel = new Flywheel(robot.flywheel, hardwareMap.voltageSensor.iterator().next());
         intake = new Intake(robot.intake);
         transfer = new Transfer(robot.transfer);
         ramp = new Ramp(robot.left_ramp_servo, robot.right_ramp_servo);
@@ -94,25 +104,28 @@ public class Teleop extends OpMode {
         intakeLight = new Light(robot.intakeLight);
         shooterLight = new Light(robot.shooterLight);
         aim = new Aim();
-
-
     }
+
 
     // ═════════════════════════ INIT LOOP ═════════════════════════
     @Override
     public void init_loop() {
         if (gamepad1.dpad_down && !downLast) selectedOption = (selectedOption + 1) % options.length;
-        if (gamepad1.dpad_up   && !upLast)   selectedOption = (selectedOption - 1 + options.length) % options.length;
-        upLast   = gamepad1.dpad_up;
+        if (gamepad1.dpad_up && !upLast) selectedOption = (selectedOption - 1 + options.length) % options.length;
+
+        upLast = gamepad1.dpad_up;
         downLast = gamepad1.dpad_down;
 
         telemetry.addLine("=== ALLIANCE SELECT ===");
+
         for (int i = 0; i < options.length; i++) {
             telemetry.addData(i == selectedOption ? "> " : "  ", options[i]);
         }
+
         telemetry.addLine("DPAD up/down to switch, Start to begin");
         telemetry.update();
     }
+
 
     // ═════════════════════════ START ═════════════════════════
     @Override
@@ -128,8 +141,8 @@ public class Teleop extends OpMode {
         if (PoseStorage.lastAutoPose != null) {
             robot.follower.setPose(PoseStorage.lastAutoPose);
         }
-
     }
+
 
     // ═════════════════════════ LOOP ═════════════════════════
     @Override
@@ -137,101 +150,129 @@ public class Teleop extends OpMode {
         robot.periodic();
         Scheduler.execute(); // runs anything scheduled — nothing's scheduled yet, but it's plugged in and ready
 
-        robot.flywheel.setVelocity(ShooterConstants.speedFor(aim.getDistanceToGoal()));
+        if (gamepad2.dpad_down) {
+            robot.follower.setPose(m(RESET_GARDEN));
+        }
 
+        if (gamepad2.dpad_up) {
+            robot.follower.setPose(m(RESET_TOP));
+        }
+
+        if (gamepad2.dpad_left || gamepad1.dpad_right) {
+            robot.follower.setPose(m(RESET_GOAL));
+        }
+
+        if (gamepad2.leftBumperWasPressed()) {
+            angleOffset -= 1;
+        }
+
+        if (gamepad2.rightBumperWasPressed()) {
+            angleOffset += 1;
+        }
+
+        int sign = isBlue ? -1 : 1;
+        aim.setAutoAngleOffset(sign * autoAngleOffset);
+        aim.setAngleOffset(sign * angleOffset);
 
         //region Drive
         if (gamepad1.rightBumperWasPressed()) {
             headingLock = !headingLock;
         }
 
-        turnPower = aim.update(robot, headingLock, goalPose, gamepad1.right_stick_x);
+        turnPower = aim.update(robot, headingLock, goalPose, -gamepad1.right_stick_x);
 
         flip = isBlue ? 1 : -1;
+
         DrivePowers powers = ManualDrive.fieldCentric(
                 flip * gamepad1.left_stick_y,
                 flip * gamepad1.left_stick_x,
                 turnPower,
                 robot.follower.pose().heading()
         );
+
         robot.follower.manual(powers);
         //endregion
-
 
 
         //region Shoot
         zone1 = Zone.contains(redLaunchZone1, robot.follower.pose().x(), robot.follower.pose().y());
         zone2 = Zone.contains(redLaunchZone2, robot.follower.pose().x(), robot.follower.pose().y());
+
         if (zone1 || zone2) {
             shooterLight.blue();
         } else {
             shooterLight.off();
         }
 
-
         if (gamepad1.y) {
             gate.open();
-            intake.on();
             transfer.on();
             //schedule(Shoot.whileHeld(gate, intake, transfer, () -> gamepad1.y));
+        } else {
+            gate.close();
+            transfer.reverse();
         }
-        //endregion
 
+        full = intake.full();
 
-
-        //region Intake
-        if (gamepad1.leftBumperWasPressed()) {
+        if(gamepad1.leftBumperWasPressed()){
             intakeOn = !intakeOn;
-            if (intakeOn) {
-                reverseOn = false;
-            }
         }
+        if (full && !lastFull) {
+            intakeOn = false;
+        }
+        lastFull = full;
 
-
-        if (intakeOn) {
-            intake.on();
-        } else if (gamepad1.leftTriggerWasPressed()) {
+        if (gamepad1.left_trigger > 0.5) {
             intake.reverse();
+        } else if (gamepad1.y) {
+            intake.on();
+        } else if (intakeOn) {
+            intake.on();
         } else {
             intake.off();
         }
-        if(colorSensor.full() && !lastFull){
-            timer.reset();
-            if(timer.seconds() > secs) {
-                intake.off();
-                intakeLight.green();
-            }
-        }
-        else{
-            intakeLight.red();
-        }
-        lastFull = colorSensor.full();
-
         //endregion
 
 
         //region Ramp
-        if(gamepad1.rightStickButtonWasPressed()){
+        if (gamepad1.rightStickButtonWasPressed()) {
             ramp_on = !ramp_on;
         }
 
-        if(ramp_on){
+        if (ramp_on) {
             ramp.down();
         } else if (!ramp_on) {
             ramp.up();
         }
         //endregion
 
+        totalOffset = angleOffset + autoAngleOffset;
 
+
+        flywheel.setPIDF(flywheel.getVoltage());
+
+        robot.flywheel.setVelocity(ShooterConstants.flywheelSpeed(aim.getDistanceToGoal()));
 
 
         //region Telemetry
-        telemetry.addData("Triggers", "left (%.2f), right (%.2f)", gamepad1.left_trigger, gamepad1.right_trigger);
+        telemetry.addData("Intake AMP: ", intake.getCurrent());
+        telemetry.addData("Shooter RPM: ", robot.flywheel.getVelocity());
+        telemetry.addData("Distance from goal: ", aim.getDistanceToGoal());
+        telemetry.addData("X Pose: ", robot.follower.pose().x());
+        telemetry.addData("Y Pose: ", robot.follower.pose().y());
+        telemetry.addData("Angle Offset ", totalOffset);
+        telemetry.addData("Manual Angle Offset ", angleOffset);
+        telemetry.addData("Auto Angle Offset ", autoAngleOffset);
+        telemetry.addData("Heading Error (deg)", Math.toDegrees(aim.getHeadingError()));
         telemetry.addData("Heading", "%.1f°", Math.toDegrees(robot.follower.pose().heading()));
         telemetry.addData("Loop Hz", robot.getLoopTimeHz());
-        telemetry.update();
+        telemetry.addLine("Dpad_Down for garden reset");
+        telemetry.addLine("Dpad_Up for top reset");
+        telemetry.addLine("Dpad_left or Dpad_right for flower reset");
         //endregion
     }
+
 
     // ═════════════════════════ HELPERS ═════════════════════════
     private static double normalizeAngle(double angle) {
@@ -242,6 +283,7 @@ public class Teleop extends OpMode {
         if (isBlue) {
             return mirroredFactory.of(pose.x(), pose.y(), pose.heading());
         }
+
         return pose;
     }
 
