@@ -1,15 +1,13 @@
-
 package org.firstinspires.ftc.teamcode.Configs.Autos;
 
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
 
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
@@ -22,11 +20,13 @@ import org.firstinspires.ftc.teamcode.Configs.CommandBase.Commands.SpinFlywheel;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Flywheel;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Gate;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Intake;
+import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Limelight;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Ramp;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Transfer;
 import org.firstinspires.ftc.teamcode.Configs.Globals.AutoConfig;
 import org.firstinspires.ftc.teamcode.Configs.Globals.Robot;
-import org.firstinspires.ftc.teamcode.OpMode.Auto;
+
+import java.util.function.BooleanSupplier;
 
 public class FarAuto implements AutoRoutine {
 
@@ -78,20 +78,24 @@ public class FarAuto implements AutoRoutine {
 
     // ═════════════════════════ AUTO BUILD ═════════════════════════
     public Command build(Robot robot) {
-        Flywheel flywheel = new Flywheel(robot.flywheel, hardwareMap.voltageSensor.iterator().next());
+        Flywheel flywheel = new Flywheel(robot.flywheel);
         Intake intake = new Intake(robot.intake);
         Transfer transfer = new Transfer(robot.transfer);
         Ramp ramp = new Ramp(robot.left_ramp_servo, robot.right_ramp_servo);
         Gate gate = new Gate(robot.gate);
+        Limelight limelight = new Limelight(robot.limelight);
 
         Command rampDown = instant(ramp::down);
         Command rampUp = instant(ramp::up);
         Command intakeOn = instant(intake::on);
         Command intakeOff = instant(intake::off);
         Command shoot = Shoot.auto(gate, intake, transfer);
+        BooleanSupplier seesTag = () -> limelight.hasTag(blue);
 
         return deadline(
                 sequential(
+
+                        waitUntil(seesTag),
                         shoot,
 
                         follow(robot.follower, path1()),
@@ -124,15 +128,15 @@ public class FarAuto implements AutoRoutine {
     // ═════════════════════════ PATHS ═════════════════════════
 
     public Path path1() {
-        return Paths.line(start, path1).constant(path1);
+        return Paths.line(m(start), m(path1)).constant(m(path1));
     }
 
     public Path path2() {
-        return Paths.line(path1, point2).constant(point2);
+        return Paths.line(m(path1), m(point2)).constant(m(point2));
     }
 
     public Path path3() {
-        return Paths.curve(point2, point3Control1, point3).constant(point3);
+        return Paths.curve(m(point2), m(point3Control1), m(point3)).constant(m(point3));
     }
 
     public Path path4() {

@@ -1,42 +1,48 @@
-
-package org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems;
-
-import static org.firstinspires.ftc.teamcode.Configs.Globals.ShooterConstants.ballFlightTime;
+package org.firstinspires.ftc.teamcode.Configs.Globals;
 
 import com.pedropathing.controllers.PIDController;
-
-import org.firstinspires.ftc.teamcode.Configs.Globals.Robot;
 
 public class Aim {
 
     // ═════════════════════════ CONSTANTS ═════════════════════════
-    private final PIDController headingController = new PIDController(2.5, 0.0, 0.1);
+    private final PIDController headingController = new PIDController(1.2, 0.0, 0.1);
 
 
     // ═════════════════════════ VARIABLES ═════════════════════════
     private double headingError = 0;
-    private double distanceToGoal = 0;
+    private double headingLockDistanceToGoal = 0;
+    private double speedDistanceToGoal = 0;
     private double angleOffset = 0;
     private double autoAngleOffset = 0;
 
 
     // ═════════════════════════ AIM UPDATE ═════════════════════════
-    public double update(Robot robot, boolean headingLock, double[] goalPose, double stickTurn) {
+    public double update(
+            Robot robot,
+            boolean headingLock,
+            double[] headingGoalPose,
+            double[] speedGoalPose,
+            double stickTurn
+    ) {
         double x = robot.follower.pose().x();
         double y = robot.follower.pose().y();
 
-        double goalY = y > 75 ? 97.0 : 47.0;
+        double headingGoalX = headingGoalPose[0];
+        double headingGoalY = y > 75 ? 95 : 55.0;
+        double speedGoalX = speedGoalPose[0];
+        double speedGoalY = y > 75 ? 95 : 47;
 
-        double realDistance = Math.hypot(goalPose[0] - x, goalY - y);
+        // Distance used for flywheel speed interpolation
+        speedDistanceToGoal = Math.hypot(speedGoalX - x, speedGoalY - y);
+
+        // Virtual target for moving-shot heading lead
         double tof = 0.5;
-        //Math.max(0, ballFlightTime(realDistance)); // never negative
+        double vgx = headingGoalX - robot.follower.velocity().vx * tof;
+        double vgy = headingGoalY - robot.follower.velocity().vy * tof;
 
-        double vgx = goalPose[0] - robot.follower.velocity().vx * tof;
-        double vgy = goalY - robot.follower.velocity().vy * tof;
-
-        double dx = vgx - x; // robot to virtual goal
+        double dx = vgx - x; // robot to virtual heading goal
         double dy = vgy - y;
-        distanceToGoal = Math.hypot(dx, dy);
+        headingLockDistanceToGoal = Math.hypot(dx, dy);
 
         if (!headingLock) {
             headingError = 0;
@@ -60,8 +66,16 @@ public class Aim {
 
 
     // ═════════════════════════ GETTERS ═════════════════════════
+    public double getHeadingDistanceToGoal() {
+        return headingLockDistanceToGoal;
+    }
+
+    public double getSpeedDistanceToGoal() {
+        return speedDistanceToGoal;
+    }
+
     public double getDistanceToGoal() {
-        return distanceToGoal;
+        return speedDistanceToGoal;
     }
 
     public double getHeadingError() {
@@ -71,6 +85,7 @@ public class Aim {
     public void setAngleOffset(int x) {
         angleOffset = Math.toRadians(x);
     }
+
     public void setAutoAngleOffset(int x) {
         autoAngleOffset = Math.toRadians(x);
     }

@@ -99,7 +99,7 @@ public class Robot {
 
         flywheel.setDirection(DcMotorSimple.Direction.REVERSE);
         flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(52.6, 0, 0, 11.7));
+        flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(1000, 0, 0, 30));//tuned at 12.5 volts
 
         gate.setPosition(GATE_CLOSE);
 
@@ -107,7 +107,6 @@ public class Robot {
         right_ramp_servo.setPosition(RAMP_UP);
 
         limelight.setPollRateHz(100);
-        limelight.start();
 
         colorSensor.setGain(2);
         if (colorSensor instanceof SwitchableLight) {

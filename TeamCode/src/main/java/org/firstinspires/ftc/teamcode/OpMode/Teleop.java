@@ -1,10 +1,6 @@
-
 package org.firstinspires.ftc.teamcode.OpMode;
 
 import static org.firstinspires.ftc.teamcode.Configs.Globals.Constants.*;
-import static org.firstinspires.ftc.teamcode.Configs.Globals.Constants.RESET_GOAL;
-import static org.firstinspires.ftc.teamcode.Configs.Globals.Constants.RESET_GARDEN;
-import static org.firstinspires.ftc.teamcode.Configs.Globals.Constants.RESET_TOP;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.drivetrain.DrivePowers;
@@ -15,14 +11,15 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Aim;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.ColorSensor;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Flywheel;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Gate;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Intake;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Light;
+import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Limelight;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Ramp;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Transfer;
+import org.firstinspires.ftc.teamcode.Configs.Globals.Aim;
 import org.firstinspires.ftc.teamcode.Configs.Globals.PoseStorage;
 import org.firstinspires.ftc.teamcode.Configs.Globals.Robot;
 import org.firstinspires.ftc.teamcode.Configs.Globals.ShooterConstants;
@@ -45,6 +42,7 @@ public class Teleop extends OpMode {
     Light intakeLight;
     Light shooterLight;
     Aim aim;
+    Limelight limelight;
 
 
     // ═════════════════════════ ALLIANCE SELECT ═════════════════════════
@@ -57,7 +55,8 @@ public class Teleop extends OpMode {
 
     // ═════════════════════════ DRIVE / AIMING ═════════════════════════
     boolean headingLock = false;
-    double[] goalPose = GOAL_POSE_BLUE;
+    double[] headingGoal = GOAL_POSE_BLUE;
+    double[] speedGoal = GOAL_POSE_BLUE_SPEED;
     double turnPower;
     double flip;
     int angleOffset;
@@ -71,6 +70,7 @@ public class Teleop extends OpMode {
     boolean ramp_on = false;
     boolean lastFull = false; // field, outside loop()
     boolean full;
+    boolean intakeStopPending = false;
 
 
     // ═════════════════════════ ZONES ═════════════════════════
@@ -79,9 +79,13 @@ public class Teleop extends OpMode {
 
 
     // ═════════════════════════ TIMER ═════════════════════════
-    ElapsedTime timer = new ElapsedTime();
-    double secs;
-    double waitTime = 1.5; //Second
+    ElapsedTime shootTimer = new ElapsedTime();
+    double shootSecs;
+    double shootWaitTime = 1.5; //Second
+
+    ElapsedTime intakeTimer = new ElapsedTime();
+    double intakeSecs;
+    double intakeWaitTime = 1.5; //Second
 
 
     // ═════════════════════════ POSE MIRRORING ═════════════════════════
@@ -95,7 +99,7 @@ public class Teleop extends OpMode {
         Scheduler.reset();
         telemetry.addData("Status", "Initialized");
 
-        flywheel = new Flywheel(robot.flywheel, hardwareMap.voltageSensor.iterator().next());
+        flywheel = new Flywheel(robot.flywheel);
         intake = new Intake(robot.intake);
         transfer = new Transfer(robot.transfer);
         ramp = new Ramp(robot.left_ramp_servo, robot.right_ramp_servo);
@@ -104,6 +108,7 @@ public class Teleop extends OpMode {
         intakeLight = new Light(robot.intakeLight);
         shooterLight = new Light(robot.shooterLight);
         aim = new Aim();
+        limelight = new Limelight(robot.limelight);
     }
 
 
@@ -132,11 +137,8 @@ public class Teleop extends OpMode {
     public void start() {
         isBlue = Objects.equals(options[selectedOption], "Blue");
 
-        if (isBlue) {
-            goalPose = GOAL_POSE_BLUE;
-        } else {
-            goalPose = GOAL_POSE_RED;
-        }
+        headingGoal = isBlue ? GOAL_POSE_BLUE : GOAL_POSE_RED;
+        speedGoal = isBlue ? GOAL_POSE_BLUE_SPEED : GOAL_POSE_RED_SPEED;
 
         if (PoseStorage.lastAutoPose != null) {
             robot.follower.setPose(PoseStorage.lastAutoPose);
@@ -150,16 +152,8 @@ public class Teleop extends OpMode {
         robot.periodic();
         Scheduler.execute(); // runs anything scheduled — nothing's scheduled yet, but it's plugged in and ready
 
-        if (gamepad2.dpad_down) {
+        if (gamepad2.xWasPressed()) {
             robot.follower.setPose(m(RESET_GARDEN));
-        }
-
-        if (gamepad2.dpad_up) {
-            robot.follower.setPose(m(RESET_TOP));
-        }
-
-        if (gamepad2.dpad_left || gamepad1.dpad_right) {
-            robot.follower.setPose(m(RESET_GOAL));
         }
 
         if (gamepad2.leftBumperWasPressed()) {
@@ -171,26 +165,12 @@ public class Teleop extends OpMode {
         }
 
         int sign = isBlue ? -1 : 1;
-        aim.setAutoAngleOffset(sign * autoAngleOffset);
         aim.setAngleOffset(sign * angleOffset);
 
         //region Drive
         if (gamepad1.rightBumperWasPressed()) {
             headingLock = !headingLock;
         }
-
-        turnPower = aim.update(robot, headingLock, goalPose, -gamepad1.right_stick_x);
-
-        flip = isBlue ? 1 : -1;
-
-        DrivePowers powers = ManualDrive.fieldCentric(
-                flip * gamepad1.left_stick_y,
-                flip * gamepad1.left_stick_x,
-                turnPower,
-                robot.follower.pose().heading()
-        );
-
-        robot.follower.manual(powers);
         //endregion
 
 
@@ -204,30 +184,31 @@ public class Teleop extends OpMode {
             shooterLight.off();
         }
 
-        if (gamepad1.y) {
+        turnPower = aim.update(robot, headingLock, headingGoal, speedGoal, -gamepad1.right_stick_x);
+
+        flip = isBlue ? 1 : -1;
+
+        DrivePowers powers = ManualDrive.fieldCentric(
+                flip * gamepad1.left_stick_y,
+                flip * gamepad1.left_stick_x,
+                turnPower,
+                robot.follower.pose().heading()
+        );
+        robot.follower.manual(powers);
+
+        if (gamepad1.y || gamepad1.a) {
             gate.open();
             transfer.on();
-            //schedule(Shoot.whileHeld(gate, intake, transfer, () -> gamepad1.y));
         } else {
             gate.close();
             transfer.reverse();
         }
 
-        full = intake.full();
-
-        if(gamepad1.leftBumperWasPressed()){
-            intakeOn = !intakeOn;
-        }
-        if (full && !lastFull) {
-            intakeOn = false;
-        }
-        lastFull = full;
-
         if (gamepad1.left_trigger > 0.5) {
             intake.reverse();
-        } else if (gamepad1.y) {
-            intake.on();
-        } else if (intakeOn) {
+        } else if (gamepad1.a) {
+            intake.slow();
+        } else if (gamepad1.y || gamepad1.left_bumper) {
             intake.on();
         } else {
             intake.off();
@@ -242,34 +223,43 @@ public class Teleop extends OpMode {
 
         if (ramp_on) {
             ramp.down();
-        } else if (!ramp_on) {
+        } else {
             ramp.up();
         }
         //endregion
 
         totalOffset = angleOffset + autoAngleOffset;
 
-
-        flywheel.setPIDF(flywheel.getVoltage());
-
-        robot.flywheel.setVelocity(ShooterConstants.flywheelSpeed(aim.getDistanceToGoal()));
+        robot.flywheel.setVelocity(ShooterConstants.flywheelSpeed(aim.getSpeedDistanceToGoal()));
 
 
         //region Telemetry
-        telemetry.addData("Intake AMP: ", intake.getCurrent());
-        telemetry.addData("Shooter RPM: ", robot.flywheel.getVelocity());
-        telemetry.addData("Distance from goal: ", aim.getDistanceToGoal());
-        telemetry.addData("X Pose: ", robot.follower.pose().x());
-        telemetry.addData("Y Pose: ", robot.follower.pose().y());
-        telemetry.addData("Angle Offset ", totalOffset);
-        telemetry.addData("Manual Angle Offset ", angleOffset);
-        telemetry.addData("Auto Angle Offset ", autoAngleOffset);
-        telemetry.addData("Heading Error (deg)", Math.toDegrees(aim.getHeadingError()));
-        telemetry.addData("Heading", "%.1f°", Math.toDegrees(robot.follower.pose().heading()));
-        telemetry.addData("Loop Hz", robot.getLoopTimeHz());
-        telemetry.addLine("Dpad_Down for garden reset");
-        telemetry.addLine("Dpad_Up for top reset");
-        telemetry.addLine("Dpad_left or Dpad_right for flower reset");
+        telemetry.addData("Limelight ", limelight.hasTag(isBlue));
+        telemetry.addLine("=== SHOOTER & AIM ===");
+        telemetry.addData("Target Speed", "%.1f", ShooterConstants.flywheelSpeed(aim.getSpeedDistanceToGoal()));
+        telemetry.addData("Actual Speed", "%.1f", robot.flywheel.getVelocity());
+        telemetry.addData("Heading Lock", headingLock ? "ON" : "OFF");
+        telemetry.addData("Heading Error (deg)", "%.1f", Math.toDegrees(aim.getHeadingError()));
+        telemetry.addData("Speed Dist", "%.1f", aim.getSpeedDistanceToGoal());
+        telemetry.addData("Heading Dist", "%.1f", aim.getHeadingDistanceToGoal());
+        telemetry.addData("Offset (Total / Man / Auto)", "%d / %d / %d", totalOffset, angleOffset, autoAngleOffset);
+
+        telemetry.addLine("=== POSE & LOOP ===");
+        telemetry.addData("Alliance", isBlue ? "Blue" : "Red");
+        telemetry.addData("Pose (X, Y)", "%.1f, %.1f", robot.follower.pose().x(), robot.follower.pose().y());
+        telemetry.addData("Heading (deg)", "%.1f", Math.toDegrees(robot.follower.pose().heading()));
+        telemetry.addData("Loop Hz", "%.1f", robot.getLoopTimeHz());
+
+        telemetry.addLine("=== INTAKE & RAMP ===");
+        telemetry.addData("Intake State", intakeOn ? "ON" : "OFF");
+        telemetry.addData("Intake Full", full);
+        telemetry.addData("Intake Stop Pending", intakeStopPending);
+        telemetry.addData("Intake Amps", "%.2f", intake.getCurrent());
+        telemetry.addData("Ramp", ramp_on ? "DOWN" : "UP");
+
+        telemetry.addLine("=== RESETS ===");
+        telemetry.addLine("Dpad Down: Garden | Dpad Up: Top | Dpad Left/Right: Goal");
+        telemetry.update();
         //endregion
     }
 
@@ -283,7 +273,6 @@ public class Teleop extends OpMode {
         if (isBlue) {
             return mirroredFactory.of(pose.x(), pose.y(), pose.heading());
         }
-
         return pose;
     }
 

@@ -4,11 +4,7 @@ package org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
-import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
-
-import static org.firstinspires.ftc.teamcode.Configs.Globals.Constants.LAUNCHER_MIN_VELOCITY;
-import static org.firstinspires.ftc.teamcode.Configs.Globals.Constants.LAUNCHER_TARGET_VELOCITY;
 
 public class Flywheel {
 
@@ -22,15 +18,13 @@ public class Flywheel {
     // ═════════════════════════ SUBSYSTEM VARIABLES ═════════════════════════
 
     private final DcMotorEx motor;
-    private final VoltageSensor batteryVoltageSensor;
     private final ElapsedTime voltageTimer = new ElapsedTime();
 
 
     // ═════════════════════════ CONSTRUCTOR ═════════════════════════
 
-    public Flywheel(DcMotorEx motor, VoltageSensor batteryVoltageSensor) {
+    public Flywheel(DcMotorEx motor) {
         this.motor = motor;
-        this.batteryVoltageSensor = batteryVoltageSensor;
     }
 
 
@@ -38,7 +32,7 @@ public class Flywheel {
 
     // Spins up the flywheel
     public void spinUp() {
-        motor.setVelocity(LAUNCHER_TARGET_VELOCITY);
+        motor.setVelocity(660);
     }
 
     // Stops the flywheel
@@ -51,17 +45,13 @@ public class Flywheel {
 
     // Checks whether the flywheel is ready to shoot
     public boolean isAtSpeed() {
-        return motor.getVelocity() >= LAUNCHER_MIN_VELOCITY;
+        return motor.getVelocity() >= 660;
     }
 
     // Returns the current flywheel velocity
     public double getVelocity() {
         return motor.getVelocity();
     }
-    public double getVoltage(){
-        return batteryVoltageSensor.getVoltage();
-    }
-
     public void setPIDF(double voltage)
     {
         CURRENT_F = DEFAULT_F * (voltage/ MAX_VOLTAGE);

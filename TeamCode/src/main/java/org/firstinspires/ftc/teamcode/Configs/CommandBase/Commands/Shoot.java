@@ -26,14 +26,14 @@ public class Shoot {
                 instant(() -> {
                     gate.open();
                     transfer.on();
-                    intake.on();
+                    intake.slow();
                 }),
 
-                waitMs(500),
+                waitMs(750),
 
                 instant(() -> {
                     gate.close();
-                    transfer.off();
+                    transfer.reverse();
                     intake.off();
                 })
         );

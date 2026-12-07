@@ -19,8 +19,8 @@ public class PIDF extends OpMode {
 
     // Start with everything off except a rough F
 
-    private double p = 0, i = 0, d = 0, f = 11.30;
-    private double targetVelocity = 1230; // ticks/sec
+    private double p = 0, i = 0, d = 0, f = 32;
+    private double targetVelocity = 670; // ticks/sec
     private boolean running = false;
 
     private final String[] names = {"F", "P", "I", "D"};
@@ -71,7 +71,7 @@ public class PIDF extends OpMode {
             robot.gate.setPosition(GATE_OPEN);
         }
         else{
-            robot.transfer.setPower(0);
+            robot.transfer.setPower(-1);
             robot.intake.setPower(0);
             robot.gate.setPosition(GATE_CLOSE);
         }

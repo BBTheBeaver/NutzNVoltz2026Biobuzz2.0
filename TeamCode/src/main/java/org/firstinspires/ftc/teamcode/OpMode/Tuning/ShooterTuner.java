@@ -8,7 +8,7 @@ import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Aim;
+import org.firstinspires.ftc.teamcode.Configs.Globals.Aim;
 import org.firstinspires.ftc.teamcode.Configs.Globals.Robot;
 
 
@@ -34,16 +34,20 @@ public class ShooterTuner extends OpMode {
 
         robot.flywheel.setVelocity(Shooter_speed);
 
-        robot.intake.setPower(1);
-
         if(gamepad1.y){
             robot.transfer.setPower(1);
-            robot.intake.setPower(1);
+            robot.intake.setPower(0.75);
         }
         else{
-            robot.transfer.setPower(0);
+            robot.intake.setPower(1);
+            robot.transfer.setPower(-1);
+        }
+        if(gamepad1.rightStickButtonWasPressed())
+        {
+            robot.follower.setPose(RESET_GARDEN);
         }
 
+        //aim.update(robot, false, GOAL_POSE_RED_SIDE1, GOAL_POSE_RED_SIDE2, GOAL_POSE_RED_SPEED_SIDE1, GOAL_POSE_RED_SPEED_SIDE2,-gamepad1.right_stick_x);
 
         if (gamepad1.dpadUpWasPressed()) {
             Shooter_speed += 100;
@@ -65,8 +69,8 @@ public class ShooterTuner extends OpMode {
         }
 
         DrivePowers powers = ManualDrive.fieldCentric(
-                gamepad1.left_stick_y,
-                gamepad1.left_stick_x,
+                -gamepad1.left_stick_y,
+                -gamepad1.left_stick_x,
                 -gamepad1.right_stick_x,
                 robot.follower.pose().heading()
         );

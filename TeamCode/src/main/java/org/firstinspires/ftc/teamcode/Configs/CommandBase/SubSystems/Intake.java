@@ -35,6 +35,8 @@ public class Intake {
         motor.setPower(INTAKE_REVERSE);
     }
 
+    public void slow(){motor.setPower(0.7);}
+
     // Stops the intake
     public void off() {
         motor.setPower(0);
@@ -42,7 +44,7 @@ public class Intake {
 
     public boolean full(){
         double amps = motor.getCurrent(CurrentUnit.AMPS);
-        if(amps > 8){
+        if(amps > 6.8){
             return true;
         }
         else{

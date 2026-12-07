@@ -8,6 +8,8 @@ import org.firstinspires.ftc.teamcode.Configs.Autos.AutoRoutine;
 import org.firstinspires.ftc.teamcode.Configs.Autos.FarAuto;
 import org.firstinspires.ftc.teamcode.Configs.Autos.ParkAuto;
 import org.firstinspires.ftc.teamcode.Configs.Autos.SoloAuto;
+//import org.firstinspires.ftc.teamcode.Configs.Autos.SoloAutoWithCamera;
+import org.firstinspires.ftc.teamcode.Configs.Autos.SoloAutoWithCamera;
 import org.firstinspires.ftc.teamcode.Configs.Globals.AutoConfig;
 import org.firstinspires.ftc.teamcode.Configs.Globals.PoseStorage;
 import org.firstinspires.ftc.teamcode.Configs.Globals.Robot;
@@ -31,14 +33,16 @@ public class Auto extends OpMode {
     private final AutoRoutine[] red_autos = {
             new FarAuto(false),
             new SoloAuto(false),
-            new ParkAuto(false)
+            new ParkAuto(false),
+            new SoloAutoWithCamera(false)
             // Add more autos here
     };
 
     private final AutoRoutine[] blue_auto = {
             new FarAuto(true),
             new SoloAuto(true),
-            new ParkAuto(true)
+            new ParkAuto(true),
+            new SoloAutoWithCamera(true)
             // Add more autos here
     };
 
@@ -99,6 +103,7 @@ public class Auto extends OpMode {
             case PARK:
                 if (down) selectedPark = (selectedPark + 1) % parkOptions.length;
                 if (up)   selectedPark = (selectedPark - 1 + parkOptions.length) % parkOptions.length;
+                parkTop = (selectedPark == 0); // 0 = "Top", 1 = "Bottom"
                 if (a) stage = Stage.READY;
                 if (b) stage = Stage.AUTO;
                 telemetry.addLine("=== PARK SELECT ===");

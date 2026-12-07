@@ -1,15 +1,13 @@
-
 package org.firstinspires.ftc.teamcode.Configs.Autos;
 
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
 
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
@@ -26,6 +24,9 @@ import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Ramp;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Transfer;
 import org.firstinspires.ftc.teamcode.Configs.Globals.AutoConfig;
 import org.firstinspires.ftc.teamcode.Configs.Globals.Robot;
+import org.firstinspires.ftc.teamcode.pedro.PedroConstants;
+
+import java.util.function.BooleanSupplier;
 
 public class SoloAuto implements AutoRoutine {
 
@@ -38,30 +39,30 @@ public class SoloAuto implements AutoRoutine {
     // ═════════════════════════ PATH POSES ═════════════════════════
 
     private final Pose start = poseFactory.of(53.6703, 8.8583, 270);
-    private final Pose path1 = poseFactory.of(34.0329, 7.0604, 180);
+    private final Pose path1 = poseFactory.of(34.0329, 5.5, 180);
     private final Pose path1Control1 = poseFactory.of(61.8548, 25.9729, 0);
-    private final Pose point2 = poseFactory.of(8.5286, 7.0361, 180);
+    private final Pose point2 = poseFactory.of(8.5286, 5.5, 180);
     private final Pose point3Start = poseFactory.of(8.5286, 7.0361, 180);
-    private final Pose point3 = poseFactory.of(61.5704, 130, 90);
+    private final Pose point3 = poseFactory.of(55, 130, 90);
     private final Pose point3Control1 = poseFactory.of(22.9268, 91.2164, 0);
     private final Pose point3Control2 = poseFactory.of(27.1943, 102.9631, 0);
     private final Pose point4 = poseFactory.of(46.78, 117, 90);
-    private final Pose point5 = poseFactory.of(46.783, 129.2663, 90);
-    private final Pose point6 = poseFactory.of(61.57, 130, 90);
+    private final Pose point5 = poseFactory.of(44.783, 126, 90);
+    private final Pose point6 = poseFactory.of(55, 125, 90);
     private final Pose point6Control1 = poseFactory.of(54.2433, 112.0087, 0);
-    private final Pose point7Start = poseFactory.of(61.57, 130, 90);
+    private final Pose point7Start = poseFactory.of(55, 130, 90);
     private final Pose point7 = poseFactory.of(22.5336, 46.9187, 180);
     private final Pose point7Control1 = poseFactory.of(64.5148, 117.5485, 0);
     private final Pose point7Control2 = poseFactory.of(5.4902, 99.0999, 0);
     private final Pose point8 = poseFactory.of(12.4396, 46.92, 180);
     private final Pose point9Start = poseFactory.of(12.4396, 46.92, 180);
-    private final Pose point9 = poseFactory.of(61.57, 130, 90);
+    private final Pose point9 = poseFactory.of(55, 130, 90);
     private final Pose point9Control1 = poseFactory.of(32.9974, 38.462, 0);
     private final Pose point9Control2 = poseFactory.of(31.1169, 84.6312, 0);
     private final Pose point9Control3 = poseFactory.of(15.9879, 110.8011, 0);
     private final Pose point9Control4 = poseFactory.of(28.8085, 100.3223, 0);
 
-    private final Pose point10Start = poseFactory.of(61.57, 132.25, 90);
+    private final Pose point10Start = poseFactory.of(55, 132.25, 90);
     private final Pose point10Top = poseFactory.of(10.929, 119.679, 0);
     private final Pose point10Bottom = poseFactory.of(10.929, 90, 0);
     private final Pose point10Control1 = poseFactory.of(56.7371, 101.4707, 0);
@@ -94,7 +95,7 @@ public class SoloAuto implements AutoRoutine {
     // ═════════════════════════ AUTO BUILD ═════════════════════════
 
     public Command build(Robot robot) {
-        Flywheel flywheel = new Flywheel(robot.flywheel, hardwareMap.voltageSensor.iterator().next());
+        Flywheel flywheel = new Flywheel(robot.flywheel);
         Intake intake = new Intake(robot.intake);
         Transfer transfer = new Transfer(robot.transfer);
         Ramp ramp = new Ramp(robot.left_ramp_servo, robot.right_ramp_servo);
@@ -105,15 +106,17 @@ public class SoloAuto implements AutoRoutine {
         Command intakeOn = instant(intake::on);
         Command intakeOff = instant(intake::off);
         Command shoot = Shoot.auto(gate, intake, transfer);
+        BooleanSupplier upToSpeed = flywheel::isAtSpeed;
 
         return deadline(
                 sequential(
+                        waitUntil(upToSpeed),
                         shoot,
 
                         intakeOn,
                         follow(robot.follower, path1()),
                         follow(robot.follower, path2()),
-                        waitMs(750),
+                        waitMs(1500),
 
                         intakeOff,
                         follow(robot.follower, path3()),
@@ -123,7 +126,6 @@ public class SoloAuto implements AutoRoutine {
                         follow(robot.follower, path4()),
                         intakeOn,
                         rampDown,
-
                         follow(robot.follower, path5()),
                         waitMs(2000),
                         parallel(
@@ -139,8 +141,10 @@ public class SoloAuto implements AutoRoutine {
                         shoot,
 
                         follow(robot.follower, path7()),
+                        intakeOn,
                         rampDown,
                         follow(robot.follower, path8()),
+                        waitMs(2000),
                         parallel(
                                 follow(robot.follower, path9()),
                                 sequential(
@@ -150,6 +154,7 @@ public class SoloAuto implements AutoRoutine {
                                         intakeOff
                                 )
                         ),
+                        shoot,
 
                         follow(robot.follower, path10())
 
@@ -159,43 +164,46 @@ public class SoloAuto implements AutoRoutine {
     }
 
 
-    // ═════════════════════════ PATH 1–5 ═════════════════════════
+    // ═════════════════════════ PATH 1–10 ═════════════════════════
 
     public Path path1() {
-        return Paths.curve(start, path1Control1, path1).linear(start, path1);
+        return Paths.curve(m(start), m(path1Control1), m(path1)).linear(m(start), m(path1));
     }
 
     public Path path2() {
-        return Paths.line(path1, point2).constant(point2);
+        return Paths.line(m(path1), m(point2)).constant(m(point2)).with(PedroConstants.foresightConfig.maxPathSpeed.at(0.5));
     }
 
     public Path path3() {
-        return Paths.curve(point3Start, point3Control1, point3Control2, point3).linear(point3Start, point3);
+        return Paths.curve(m(point3Start), m(point3Control1), m(point3Control2), m(point3))
+                .linear(m(point3Start), m(point3))
+                .with(PedroConstants.foresightConfig.maxPathSpeed.at(1.0));
     }
+
     public Path path4() {
-        return Paths.line(point3, point4).constant(point4);
+        return Paths.line(m(point3), m(point4)).constant(m(point4));
     }
 
     public Path path5() {
-        return Paths.line(point4, point5).constant(point5);
+        return Paths.line(m(point4), m(point5)).constant(m(point5));
     }
 
     public Path path6() {
-        return Paths.curve(point5, point6Control1, point6).constant(point6);
+        return Paths.curve(m(point5), m(point6Control1), m(point6)).constant(m(point6));
     }
 
     public Path path7() {
-        return Paths.curve(point7Start, point7Control1, point7Control2, point7).linear(point7Start, point7);
+        return Paths.curve(m(point7Start), m(point7Control1), m(point7Control2), m(point7)).linear(m(point7Start), m(point7));
     }
 
     public Path path8() {
-        return Paths.line(point7, point8).constant(point8);
+        return Paths.line(m(point7), m(point8)).constant(m(point8));
     }
 
     public Path path9() {
-        return Paths.curve(point9Start, point9Control1, point9Control2, point9Control3, point9Control4, point9).linear(point9Start, point9);
+        return Paths.curve(m(point9Start), m(point9Control1), m(point9Control2), m(point9Control3), m(point9Control4), m(point9))
+                .linear(m(point9Start), m(point9));
     }
-
 
     public Path path10() {
         if (AutoConfig.parkTop) {
