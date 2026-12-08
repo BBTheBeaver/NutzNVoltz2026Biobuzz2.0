@@ -29,7 +29,7 @@ public class Shoot {
                     intake.slow();
                 }),
 
-                waitMs(750),
+                waitMs(900),
 
                 instant(() -> {
                     gate.close();
