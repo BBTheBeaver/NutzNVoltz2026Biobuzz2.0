@@ -22,8 +22,8 @@ public class Constants {
     public static final double GATE_OPEN = 0;
     public static final double GATE_CLOSE = 1;
 
-    public static final double RAMP_DOWN = 90.0 / 300.0;
-    public static final double RAMP_UP = 0.0 / 300.0;
+    public static final double RAMP_DOWN = 1;
+    public static final double RAMP_UP = 0;
 
 
     // ═════════════════════════ GOAL POSES ═════════════════════════
@@ -43,7 +43,7 @@ public class Constants {
     }
 
     private static final PoseFactory poseFactory = PoseFactory.degrees();
-    public static final Pose RESET_GARDEN = poseFactory.of(6.75, 8.5, 270);
+    public static final Pose RESET_GARDEN = poseFactory.of(6.5, 8.5, 270);
     public static final Pose RESET_GOAL = poseFactory.of(37, 70.5, 0);
     public static final Pose RESET_TOP = poseFactory.of(6.75, 133, 270);
 

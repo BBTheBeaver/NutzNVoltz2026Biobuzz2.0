@@ -96,6 +96,9 @@ public class Robot {
         transfer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         transfer.setDirection(DcMotorSimple.Direction.REVERSE);
 
+        left_ramp_servo.setDirection(Servo.Direction.REVERSE);
+
+
 
         flywheel.setDirection(DcMotorSimple.Direction.REVERSE);
         flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);

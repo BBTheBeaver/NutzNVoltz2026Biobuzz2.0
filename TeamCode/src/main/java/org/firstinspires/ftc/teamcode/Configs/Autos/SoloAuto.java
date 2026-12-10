@@ -40,9 +40,9 @@ public class SoloAuto implements AutoRoutine {
     // ═════════════════════════ PATH POSES ═════════════════════════
 
     private final Pose start = poseFactory.of(53.6703, 8.8583, 270);
-    private final Pose gardenPosition = poseFactory.of(34.0329, 6, 180);
+    private final Pose gardenPosition = poseFactory.of(18, 6, 180);
     private final Pose gardenPositionControl1 = poseFactory.of(46.0781, 18.5916, 0);
-    private final Pose intakeGarden = poseFactory.of(7.5, 5.5, 180);
+    private final Pose intakeGarden = poseFactory.of(7.2, 5.5, 180);
     private final Pose gardenDriveShoot = poseFactory.of(55, 125, 90);
     private final Pose gardenDriveShootControl1 = poseFactory.of(26.735, 81.7976, 0);
     private final Pose gardenDriveShootControl2 = poseFactory.of(28.2555, 94.2747, 0);
@@ -51,7 +51,7 @@ public class SoloAuto implements AutoRoutine {
     private final Pose gardenDriveShootSegment3Start = poseFactory.of(55, 125, 52.0024);
     private final Pose gardenDriveShootSegment3End = poseFactory.of(55, 125, 90);
     private final Pose flowerGetReady = poseFactory.of(44.78, 117, 90);
-    private final Pose flowerTake1 = poseFactory.of(44.783, 126, 90);
+    private final Pose flowerTake1 = poseFactory.of(44.783, 127.1, 90);
     private final Pose flowerToShoot = poseFactory.of(55, 125, 90);
     private final Pose driveToFlower = poseFactory.of(22.5336, 46.9187, -180);
     private final Pose driveToFlowerControl1 = poseFactory.of(50.058, 113.3173, 0);
@@ -60,7 +60,7 @@ public class SoloAuto implements AutoRoutine {
     private final Pose driveToFlowerSegment1End = poseFactory.of(22.5336, 46.9187, -123);
     private final Pose driveToFlowerSegment3Start = poseFactory.of(22.5336, 46.9187, -95.3173);
     private final Pose driveToFlowerSegment3End = poseFactory.of(22.5336, 46.9187, 180);
-    private final Pose flowerTake2 = poseFactory.of(12.4396, 46.92, 180);
+    private final Pose flowerTake2 = poseFactory.of(12.1, 46.92, 180);
     private final Pose flowerToShoot2 = poseFactory.of(55, 125, 90);
     private final Pose flowerToShoot2Control1 = poseFactory.of(38.1677, 45.0752, 0);
     private final Pose flowerToShoot2Control2 = poseFactory.of(18.1063, 76.8121, 0);
@@ -118,6 +118,7 @@ public class SoloAuto implements AutoRoutine {
         return deadline(
                 sequential(
                         waitUntil(upToSpeed),
+                        waitMs(100),
                         shoot,
 
                         intakeOn,
@@ -133,7 +134,7 @@ public class SoloAuto implements AutoRoutine {
                         follow(robot.follower, flowerGetReady()),
                         intakeOn,
                         rampDown,
-                        waitMs(1000),
+                        waitMs(900),
                         follow(robot.follower, flowerTake1()),
                         waitMs(1500),
                         parallel(
@@ -151,13 +152,13 @@ public class SoloAuto implements AutoRoutine {
                         follow(robot.follower, driveToFlower()),
                         intakeOn,
                         rampDown,
-                        waitMs(1000),
+                        waitMs(900),
                         follow(robot.follower, flowerTake2()),
                         waitMs(2000),
                         parallel(
                                 follow(robot.follower, flowerToShoot2()),
                                 sequential(
-                                        waitMs(100),
+                                        waitMs(200),
                                         rampUp,
                                         waitMs(500),
                                         intakeOff
@@ -177,46 +178,46 @@ public class SoloAuto implements AutoRoutine {
     // ═════════════════════════ PATH 1–10 ═════════════════════════
 
     public Path gardenPosition() {
-        return Paths.curve(start, gardenPositionControl1, gardenPosition).linear(start, gardenPosition);
+        return Paths.curve(m(start), m(gardenPositionControl1), m(gardenPosition)).linear(m(start), m(gardenPosition));
     }
 
     public Path intakeGarden() {
-        return Paths.line(gardenPosition, intakeGarden).constant(intakeGarden).with(PedroConstants.foresightConfig.maxPathSpeed.at(0.2));
+        return Paths.line(m(gardenPosition), m(intakeGarden)).constant(m(intakeGarden)).with(PedroConstants.foresightConfig.maxPathSpeed.at(0.4));
     }
 
     public Path gardenDriveShoot() {
-        return Paths.curve(intakeGarden, gardenDriveShootControl1, gardenDriveShootControl2, gardenDriveShoot).heading(Interpolator.piecewise().until(0.3016, Interpolator.linear(gardenDriveShootSegment1Start, gardenDriveShootSegment1End)).until(0.9012, Interpolator.tangent).until(1, Interpolator.linear(gardenDriveShootSegment3Start, gardenDriveShootSegment3End))).with(PedroConstants.foresightConfig.maxPathSpeed.at(1.0));
+        return Paths.curve(m(intakeGarden), m(gardenDriveShootControl1), m(gardenDriveShootControl2), m(gardenDriveShoot)).heading(Interpolator.piecewise().until(0.3016, Interpolator.linear(m(gardenDriveShootSegment1Start), m(gardenDriveShootSegment1End))).until(0.9012, Interpolator.tangent).until(1, Interpolator.linear(m(gardenDriveShootSegment3Start), m(gardenDriveShootSegment3End)))).with(PedroConstants.foresightConfig.maxPathSpeed.at(1.0));
     }
 
     public Path flowerGetReady() {
-        return Paths.line(gardenDriveShoot, flowerGetReady).constant(flowerGetReady);
+        return Paths.line(m(gardenDriveShoot), m(flowerGetReady)).constant(m(flowerGetReady));
     }
 
     public Path flowerTake1() {
-        return Paths.line(flowerGetReady, flowerTake1).constant(flowerTake1);
+        return Paths.line(m(flowerGetReady), m(flowerTake1)).constant(m(flowerTake1));
     }
 
     public Path flowerToShoot() {
-        return Paths.line(flowerTake1, flowerToShoot).constant(flowerToShoot);
+        return Paths.line(m(flowerTake1), m(flowerToShoot)).constant(m(flowerToShoot));
     }
 
     public Path driveToFlower() {
-        return Paths.curve(flowerToShoot, driveToFlowerControl1, driveToFlowerControl2, driveToFlower).heading(Interpolator.piecewise().until(0.1627, Interpolator.linear(driveToFlowerSegment1Start, driveToFlowerSegment1End)).until(0.8456, Interpolator.tangent).until(1, Interpolator.linear(driveToFlowerSegment3Start, driveToFlowerSegment3End)));
+        return Paths.curve(m(flowerToShoot), m(driveToFlowerControl1), m(driveToFlowerControl2), m(driveToFlower)).heading(Interpolator.piecewise().until(0.1627, Interpolator.linear(m(driveToFlowerSegment1Start), m(driveToFlowerSegment1End))).until(0.8456, Interpolator.tangent).until(1, Interpolator.linear(m(driveToFlowerSegment3Start), m(driveToFlowerSegment3End))));
     }
 
     public Path flowerTake2() {
-        return Paths.line(driveToFlower, flowerTake2).constant(flowerTake2);
+        return Paths.line(m(driveToFlower), m(flowerTake2)).constant(m(flowerTake2));
     }
 
     public Path flowerToShoot2() {
-        return Paths.curve(flowerTake2, flowerToShoot2Control1, flowerToShoot2Control2, flowerToShoot2Control3, flowerToShoot2Control4, flowerToShoot2).heading(Interpolator.piecewise().until(0.0845, Interpolator.constant(flowerToShoot2Segment1Heading)).until(0.1904, Interpolator.linear(flowerToShoot2Segment2Start, flowerToShoot2Segment2End)).until(0.9272, Interpolator.tangent).until(1, Interpolator.linear(flowerToShoot2Segment4Start, flowerToShoot2Segment4End)));
+        return Paths.curve(m(flowerTake2), m(flowerToShoot2Control1), m(flowerToShoot2Control2), m(flowerToShoot2Control3), m(flowerToShoot2Control4), m(flowerToShoot2)).heading(Interpolator.piecewise().until(0.0845, Interpolator.constant(m(flowerToShoot2Segment1Heading))).until(0.1904, Interpolator.linear(m(flowerToShoot2Segment2Start), m(flowerToShoot2Segment2End))).until(0.9272, Interpolator.tangent).until(1, Interpolator.linear(m(flowerToShoot2Segment4Start), m(flowerToShoot2Segment4End))));
     }
 
     public Path park() {
         if(AutoConfig.parkTop){
-            return Paths.line(flowerToShoot2, parkTop).constant(parkTop);
+            return Paths.line(m(flowerTake2), m(parkTop)).constant(m(parkTop));
         }
-        return Paths.line(flowerToShoot2, parkBottom).constant(parkBottom);
+        return Paths.line(m(flowerTake2), m(parkBottom)).constant(m(parkBottom));
     }
 
 }

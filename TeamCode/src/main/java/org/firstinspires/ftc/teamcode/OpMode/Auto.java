@@ -33,16 +33,16 @@ public class Auto extends OpMode {
     private final AutoRoutine[] red_autos = {
             new FarAuto(false),
             new SoloAuto(false),
-            new ParkAuto(false),
-            new SoloAutoWithCamera(false)
+            new ParkAuto(false)
+            //new SoloAutoWithCamera(false)
             // Add more autos here
     };
 
     private final AutoRoutine[] blue_auto = {
             new FarAuto(true),
             new SoloAuto(true),
-            new ParkAuto(true),
-            new SoloAutoWithCamera(true)
+            new ParkAuto(true)
+            //new SoloAutoWithCamera(true)
             // Add more autos here
     };
 

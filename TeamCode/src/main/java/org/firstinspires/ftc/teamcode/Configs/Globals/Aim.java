@@ -5,7 +5,7 @@ import com.pedropathing.controllers.PIDController;
 public class Aim {
 
     // ═════════════════════════ CONSTANTS ═════════════════════════
-    private final PIDController headingController = new PIDController(1.2, 0.0, 0.1);
+    private final PIDController headingController = new PIDController(1.4, 0.0, 0.1);
 
 
     // ═════════════════════════ VARIABLES ═════════════════════════
