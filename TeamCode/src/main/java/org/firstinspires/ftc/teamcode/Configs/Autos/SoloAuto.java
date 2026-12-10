@@ -40,7 +40,7 @@ public class SoloAuto implements AutoRoutine {
     // ═════════════════════════ PATH POSES ═════════════════════════
 
     private final Pose start = poseFactory.of(53.6703, 8.8583, 270);
-    private final Pose gardenPosition = poseFactory.of(34.0329, 6, 180);
+    private final Pose gardenPosition = poseFactory.of(34.0329, 5.5, 180);
     private final Pose gardenPositionControl1 = poseFactory.of(46.0781, 18.5916, 0);
     private final Pose intakeGarden = poseFactory.of(7.5, 5.5, 180);
     private final Pose gardenDriveShoot = poseFactory.of(55, 125, 90);
@@ -48,7 +48,7 @@ public class SoloAuto implements AutoRoutine {
     private final Pose gardenDriveShootControl2 = poseFactory.of(28.2555, 94.2747, 0);
     private final Pose gardenDriveShootSegment1Start = poseFactory.of(55, 125, 180);
     private final Pose gardenDriveShootSegment1End = poseFactory.of(55, 125, 76);
-    private final Pose gardenDriveShootSegment3Start = poseFactory.of(55, 125, 52.0024);
+    private final Pose gardenDriveShootSegment3Start = poseFactory.of(55, 125, 52.0422);
     private final Pose gardenDriveShootSegment3End = poseFactory.of(55, 125, 90);
     private final Pose flowerGetReady = poseFactory.of(44.78, 117, 90);
     private final Pose flowerTake1 = poseFactory.of(44.783, 126, 90);
@@ -145,7 +145,6 @@ public class SoloAuto implements AutoRoutine {
                                         intakeOff
                                 )
                         ),
-                        waitMs(200),
                         shoot,
 
                         follow(robot.follower, driveToFlower()),
@@ -153,7 +152,7 @@ public class SoloAuto implements AutoRoutine {
                         rampDown,
                         waitMs(1000),
                         follow(robot.follower, flowerTake2()),
-                        waitMs(2000),
+                        waitMs(1500),
                         parallel(
                                 follow(robot.follower, flowerToShoot2()),
                                 sequential(
@@ -163,7 +162,6 @@ public class SoloAuto implements AutoRoutine {
                                         intakeOff
                                 )
                         ),
-                        waitMs(200),
                         shoot,
 
                         follow(robot.follower, park())
