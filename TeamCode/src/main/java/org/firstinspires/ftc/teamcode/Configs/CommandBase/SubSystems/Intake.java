@@ -44,7 +44,7 @@ public class Intake {
 
     public boolean full(){
         double amps = motor.getCurrent(CurrentUnit.AMPS);
-        if(amps > 6.8){
+        if(amps > 5.3){
             return true;
         }
         else{

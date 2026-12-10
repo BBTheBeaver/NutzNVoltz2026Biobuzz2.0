@@ -32,7 +32,7 @@ public class Flywheel {
 
     // Spins up the flywheel
     public void spinUp() {
-        motor.setVelocity(660);
+        motor.setVelocity(665);
     }
 
     // Stops the flywheel

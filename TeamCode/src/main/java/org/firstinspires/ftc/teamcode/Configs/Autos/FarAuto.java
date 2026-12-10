@@ -95,7 +95,7 @@ public class FarAuto implements AutoRoutine {
         return deadline(
                 sequential(
 
-                        waitUntil(seesTag),
+                        waitMs(1000),
                         shoot,
 
                         follow(robot.follower, path1()),

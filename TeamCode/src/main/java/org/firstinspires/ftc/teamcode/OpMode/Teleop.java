@@ -175,14 +175,6 @@ public class Teleop extends OpMode {
 
 
         //region Shoot
-        zone1 = Zone.contains(redLaunchZone1, robot.follower.pose().x(), robot.follower.pose().y());
-        zone2 = Zone.contains(redLaunchZone2, robot.follower.pose().x(), robot.follower.pose().y());
-
-        if (zone1 || zone2) {
-            shooterLight.blue();
-        } else {
-            shooterLight.off();
-        }
 
         turnPower = aim.update(robot, headingLock, headingGoal, speedGoal, -gamepad1.right_stick_x);
 
@@ -203,6 +195,10 @@ public class Teleop extends OpMode {
             gate.close();
             transfer.reverse();
         }
+
+
+
+
 
         if (gamepad1.left_trigger > 0.5) {
             intake.reverse();
