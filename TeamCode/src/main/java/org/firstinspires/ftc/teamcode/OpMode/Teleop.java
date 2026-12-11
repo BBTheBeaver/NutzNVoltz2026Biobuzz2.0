@@ -7,6 +7,8 @@ import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -230,7 +232,16 @@ public class Teleop extends OpMode {
 
 
         //region Telemetry
-        telemetry.addData("Limelight ", limelight.hasTag(isBlue));
+        telemetry.addLine("=== LIMELIGHT ===");
+        LLResult r = robot.limelight.getLatestResult();
+        telemetry.addData("null", r == null);
+        telemetry.addData("valid", r != null && r.isValid());
+        telemetry.addData("pipeline", r != null ? r.getPipelineIndex() : -1);
+        if (r != null) {
+            for (LLResultTypes.FiducialResult t : r.getFiducialResults())
+                telemetry.addData("saw id", t.getFiducialId());
+        }
+        telemetry.update();
         telemetry.addLine("=== SHOOTER & AIM ===");
         telemetry.addData("Target Speed", "%.1f", ShooterConstants.flywheelSpeed(aim.getSpeedDistanceToGoal()));
         telemetry.addData("Actual Speed", "%.1f", robot.flywheel.getVelocity());

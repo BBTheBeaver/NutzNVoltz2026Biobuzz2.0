@@ -38,18 +38,12 @@ public class FarAuto implements AutoRoutine {
 
     // ═════════════════════════ PATH POSES ═════════════════════════
 
-    private final Pose start = poseFactory.of(63.4796, 133.1919, 90);
-
-    private final Pose path1 = poseFactory.of(47.1716, 122, 90);
-    private final Pose point2 = poseFactory.of(47.0401, 130.017, 90);
-
-    private final Pose point3 = poseFactory.of(58.8784, 130, 90);
-    private final Pose point3Control1 = poseFactory.of(55.7371, 109.9929, 0);
-
-    private final Pose point4Start = poseFactory.of(58.8784, 132.2829, 90);
-    private final Pose point4Top = poseFactory.of(11.6707, 121.5026, 0);
-    private final Pose point4Bottom = poseFactory.of(11.6707, 90, 0);
-    private final Pose point4Control1 = poseFactory.of(61.0535, 104.6039, 0);
+    private final Pose start = poseFactory.of(63.7249, 132.8241, 90);
+    private final Pose shoot1 = poseFactory.of(55, 125, 90);
+    private final Pose flowerGetReady = poseFactory.of(44.78, 117, 90);
+    private final Pose flowerTake = poseFactory.of(44.78, 127.1, 90);
+    private final Pose shoot2 = poseFactory.of(55, 125, 90);
+    private final Pose park = poseFactory.of(11.6126, 120.4882, 5.9367);
 
 
     // ═════════════════════════ AUTO SETTINGS ═════════════════════════
@@ -95,29 +89,31 @@ public class FarAuto implements AutoRoutine {
         return deadline(
                 sequential(
 
-                        waitMs(1000),
+                        follow(robot.follower, shoot1()),
+                        waitUntil(seesTag),
+                        waitMs(800),
                         shoot,
 
-                        follow(robot.follower, path1()),
-                        parallel(
-                                rampDown,
-                                follow(robot.follower, path2()),
-                                intakeOn
-                        ),
-                        waitMs(1000),
+                        follow(robot.follower, flowerGetReady()),
+                        intakeOn,
+                        rampDown,
+                        waitMs(800),
                         intakeOff,
+                        follow(robot.follower, flowerTake()),
 
                         parallel(
-                                follow(robot.follower, path3()),
+                                follow(robot.follower, shoot2()),
                                 sequential(
-                                        waitMs(100),
-                                        rampUp
+                                        waitMs(200),
+                                        rampUp,
+                                        waitMs(500),
+                                        intakeOff
                                 )
                         ),
 
                         shoot,
 
-                        follow(robot.follower, path4())
+                        follow(robot.follower, park())
 
                 ),
                 SpinFlywheel.on(flywheel)
@@ -127,22 +123,23 @@ public class FarAuto implements AutoRoutine {
 
     // ═════════════════════════ PATHS ═════════════════════════
 
-    public Path path1() {
-        return Paths.line(m(start), m(path1)).constant(m(path1));
+    public Path shoot1() {
+        return Paths.line(start, shoot1).linear(start, shoot1);
     }
 
-    public Path path2() {
-        return Paths.line(m(path1), m(point2)).constant(m(point2));
+    public Path flowerGetReady() {
+        return Paths.line(shoot1, flowerGetReady).constant(flowerGetReady);
     }
 
-    public Path path3() {
-        return Paths.curve(m(point2), m(point3Control1), m(point3)).constant(m(point3));
+    public Path flowerTake() {
+        return Paths.line(flowerGetReady, flowerTake).constant(flowerTake);
     }
 
-    public Path path4() {
-        if (AutoConfig.parkTop) {
-            return curve(m(point4Start), m(point4Control1), m(point4Top)).linear(m(point4Start), m(point4Top));
-        }
-        return curve(m(point4Start), m(point4Control1), m(point4Bottom)).linear(m(point4Start), m(point4Bottom));
+    public Path shoot2() {
+        return Paths.line(flowerTake, shoot2).constant(shoot2);
+    }
+
+    public Path park() {
+        return Paths.line(shoot2, park).reverseTangent();
     }
 }

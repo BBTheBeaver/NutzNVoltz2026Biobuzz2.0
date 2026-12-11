@@ -43,7 +43,7 @@ public class Limelight {
         int[] ids = blue ? BLUE_IDS : RED_IDS;
         LLResult result = limelight.getLatestResult();
 
-        if (result == null || !result.isValid()) return false;
+        //if (result == null || !result.isValid()) return false;
 
         for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
             for (int id : ids) {

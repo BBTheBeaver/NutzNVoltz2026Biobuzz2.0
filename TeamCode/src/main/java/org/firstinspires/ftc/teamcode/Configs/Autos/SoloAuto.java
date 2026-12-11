@@ -40,7 +40,7 @@ public class SoloAuto implements AutoRoutine {
     // ═════════════════════════ PATH POSES ═════════════════════════
 
     private final Pose start = poseFactory.of(53.6703, 8.8583, 270);
-    private final Pose gardenPosition = poseFactory.of(18, 6, 180);
+    private final Pose gardenPosition = poseFactory.of(18, 5.5, 180);
     private final Pose gardenPositionControl1 = poseFactory.of(46.0781, 18.5916, 0);
     private final Pose intakeGarden = poseFactory.of(7.2, 5.5, 180);
     private final Pose gardenDriveShoot = poseFactory.of(55, 125, 90);
@@ -51,7 +51,7 @@ public class SoloAuto implements AutoRoutine {
     private final Pose gardenDriveShootSegment3Start = poseFactory.of(55, 125, 52.0024);
     private final Pose gardenDriveShootSegment3End = poseFactory.of(55, 125, 90);
     private final Pose flowerGetReady = poseFactory.of(44.78, 117, 90);
-    private final Pose flowerTake1 = poseFactory.of(44.783, 127.1, 90);
+    private final Pose flowerTake1 = poseFactory.of(44.783, 127.2, 90);
     private final Pose flowerToShoot = poseFactory.of(55, 125, 90);
     private final Pose driveToFlower = poseFactory.of(22.5336, 46.9187, -180);
     private final Pose driveToFlowerControl1 = poseFactory.of(50.058, 113.3173, 0);
@@ -71,8 +71,10 @@ public class SoloAuto implements AutoRoutine {
     private final Pose flowerToShoot2Segment2End = poseFactory.of(55, 125, 75);
     private final Pose flowerToShoot2Segment4Start = poseFactory.of(55, 125, 56.5577);
     private final Pose flowerToShoot2Segment4End = poseFactory.of(55, 125, 90);
+    private final Pose driveToPark = poseFactory.of(11.1742, 75.7821, 48.3167);
     private final Pose parkTop = poseFactory.of(10.929, 119.679, 0);
     private final Pose parkBottom = poseFactory.of(10.929, 95, 0);
+
 
 
     // ═════════════════════════ AUTO SETTINGS ═════════════════════════
@@ -123,8 +125,13 @@ public class SoloAuto implements AutoRoutine {
 
                         intakeOn,
                         follow(robot.follower, gardenPosition()),
-                        follow(robot.follower, intakeGarden()),
-                        waitMs(1500),
+
+                        deadline(
+                                waitMs(2000),
+                                follow(robot.follower, intakeGarden())
+                        ),
+
+
 
                         intakeOff,
                         follow(robot.follower, gardenDriveShoot()),
@@ -134,9 +141,11 @@ public class SoloAuto implements AutoRoutine {
                         follow(robot.follower, flowerGetReady()),
                         intakeOn,
                         rampDown,
-                        waitMs(900),
-                        follow(robot.follower, flowerTake1()),
-                        waitMs(1500),
+                        waitMs(800),
+                        deadline(
+                                waitMs(1500),
+                                follow(robot.follower, flowerTake1())
+                        ),
                         parallel(
                                 follow(robot.follower, flowerToShoot()),
                                 sequential(
@@ -152,9 +161,11 @@ public class SoloAuto implements AutoRoutine {
                         follow(robot.follower, driveToFlower()),
                         intakeOn,
                         rampDown,
-                        waitMs(900),
-                        follow(robot.follower, flowerTake2()),
-                        waitMs(2000),
+                        waitMs(800),
+                        deadline(
+                                waitMs(1500),
+                                follow(robot.follower, flowerTake2())
+                        ),
                         parallel(
                                 follow(robot.follower, flowerToShoot2()),
                                 sequential(
@@ -167,6 +178,7 @@ public class SoloAuto implements AutoRoutine {
                         waitMs(200),
                         shoot,
 
+                        follow(robot.follower, driveToPark()),
                         follow(robot.follower, park())
 
                 ),
@@ -212,12 +224,15 @@ public class SoloAuto implements AutoRoutine {
     public Path flowerToShoot2() {
         return Paths.curve(m(flowerTake2), m(flowerToShoot2Control1), m(flowerToShoot2Control2), m(flowerToShoot2Control3), m(flowerToShoot2Control4), m(flowerToShoot2)).heading(Interpolator.piecewise().until(0.0845, Interpolator.constant(m(flowerToShoot2Segment1Heading))).until(0.1904, Interpolator.linear(m(flowerToShoot2Segment2Start), m(flowerToShoot2Segment2End))).until(0.9272, Interpolator.tangent).until(1, Interpolator.linear(m(flowerToShoot2Segment4Start), m(flowerToShoot2Segment4End))));
     }
+    public Path driveToPark() {
+        return Paths.line(m(flowerToShoot2), m(driveToFlower)).reverseTangent();
+    }
 
     public Path park() {
         if(AutoConfig.parkTop){
-            return Paths.line(m(flowerTake2), m(parkTop)).constant(m(parkTop));
+            return Paths.line(m(driveToFlower), m(parkTop)).constant(m(parkTop));
         }
-        return Paths.line(m(flowerTake2), m(parkBottom)).constant(m(parkBottom));
+        return Paths.line(m(driveToFlower), m(parkBottom)).constant(m(parkBottom));
     }
 
 }
