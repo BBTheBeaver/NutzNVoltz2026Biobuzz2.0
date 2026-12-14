@@ -3,6 +3,9 @@ package org.firstinspires.ftc.teamcode.Configs.Globals;
 
 import android.graphics.Color;
 
+import com.pedropathing.api.PoseFactory;
+import com.pedropathing.math.Pose;
+
 public class Constants {
 
     // ═════════════════════════ LAUNCHER ═════════════════════════
@@ -14,7 +17,7 @@ public class Constants {
     // ═════════════════════════ INTAKE ═════════════════════════
 
     public static final double INTAKE_FORWARD = 1.0;
-    public static final double INTAKE_REVERSE = -0.5;
+    public static final double INTAKE_REVERSE = -1.0;
 
 
     // ═════════════════════════ SERVOS ═════════════════════════
@@ -25,13 +28,18 @@ public class Constants {
     public static final double RAMP_DOWN = 90.0 / 300.0;
     public static final double RAMP_UP = 0.0 / 300.0;
 
+    private static final PoseFactory poseFactory = PoseFactory.degrees();
+    public static final Pose RESET_GARDEN = poseFactory.of(6.5, 8.5, 270);
+
 
     // ═════════════════════════ GOAL POSES ═════════════════════════
 
     // Goal pose [x_inches, y_inches] (Pedro field coordinates)
     // Blue alliance default — mirrored for Red in TeleOp initialize()
-    public static double[] GOAL_POSE_BLUE = { 88.0, 47.0 }; // -50 for the other side
-    public static double[] GOAL_POSE_RED = { 58.0, 47.0 }; // -50 for the other side
+    public static double[] GOAL_POSE_BLUE = { 83, 47.0 }; // -50 for the other side
+    public static double[] GOAL_POSE_RED = { 61.5, 47.0 }; // -50 for the other side //Return to 57 and amke vertuial goals and stuff.
+    public static double[] GOAL_POSE_BLUE_SPEED = { 84, 47.0 }; // -50 for the other side
+    public static double[] GOAL_POSE_RED_SPEED = { 55, 47.0 }; // -50 for the other side //Return to 57 and amke vertuial goals and stuff.
 
 
     // ═════════════════════════ LAUNCH ZONES ═════════════════════════

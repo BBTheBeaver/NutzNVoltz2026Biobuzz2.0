@@ -4,18 +4,55 @@ package org.firstinspires.ftc.teamcode.Configs.Helper;
 public class ShooterConstants {
 
     // ───────────────────────── Constants ─────────────────────────
-    private static final double MIN_SPEED = 0;  // placeholders, use your tested values
-    private static final double MAX_SPEED = 5000;
-
     private static final double minFlightTime = 0;
     private static final double maxFlightTime = 5;
+
+    private static final double[] DISTANCES = {38, 43, 48, 53};
+    private static final double[] SPEEDS   = {655, 675, 695, 700}; // replace with your tested values
+
+    private static final double D_MIN = 10;     // smallest distance you'll shoot from
+    private static final double D_MAX = 80;
+    private static final double MIN_SPEED = 0;  // placeholders, use your tested values
+    private static final double MAX_SPEED = 5000;
 
 
     // ───────────────────────── Flywheel ─────────────────────────
     // Calculates flywheel speed using a polynomial
-    public static double flywheelSpeed(double x) {
-        double speed = (((-0.00378682 * x + 0.442826) * x - 17.72511) * x + 274.43342) * x;
+
+    public static double flywheelSpeed(double distance) {
+        double clampedDistance = clamp(distance, D_MIN, D_MAX);
+        double speed = interpolateByIndex(clampedDistance, DISTANCES, SPEEDS);
         return clamp(speed, MIN_SPEED, MAX_SPEED);
+    }
+    public static double interpolateByIndex(double currentDistance, double[] distances, double[] speeds) {
+        if (distances == null || speeds == null || distances.length == 0 || distances.length != speeds.length) {
+            return 0.0;
+        }
+
+        int last = distances.length - 1;
+
+        if (currentDistance <= distances[0]) {
+            return speeds[0];
+        }
+
+        if (currentDistance >= distances[last]) {
+            return speeds[last];
+        }
+
+        for (int i = 0; i < last; i++) {
+            double d0 = distances[i];
+            double d1 = distances[i + 1];
+
+            if (currentDistance >= d0 && currentDistance <= d1) {
+                if (d1 == d0) {
+                    return speeds[i];
+                }
+                double t = (currentDistance - d0) / (d1 - d0);
+                return speeds[i] + t * (speeds[i + 1] - speeds[i]);
+            }
+        }
+
+        return speeds[last];
     }
 
 

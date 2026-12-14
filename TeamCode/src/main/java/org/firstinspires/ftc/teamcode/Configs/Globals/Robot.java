@@ -113,6 +113,8 @@ public class Robot {
 
         rightTurretServo.setDirection(Servo.Direction.REVERSE);
 
+        left_ramp_servo.setDirection(Servo.Direction.REVERSE);
+
         flywheel2.setDirection(DcMotorSimple.Direction.REVERSE);
 
         flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);

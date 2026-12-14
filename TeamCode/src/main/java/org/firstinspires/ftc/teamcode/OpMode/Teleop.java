@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.OpMode;
 
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static org.firstinspires.ftc.teamcode.Configs.Globals.Constants.*;
+import static org.firstinspires.ftc.teamcode.Configs.Globals.Constants.GOAL_POSE_BLUE_SPEED;
+import static org.firstinspires.ftc.teamcode.Configs.Globals.Constants.GOAL_POSE_RED_SPEED;
 
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.ManualDrive;
@@ -10,6 +12,7 @@ import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Flywheel;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Gate;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Intake;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Ramp;
@@ -30,6 +33,7 @@ public class Teleop extends OpMode {
     private Ramp ramp;
     private Gate gate;
     private Turret turret;
+    private Flywheel flywheel;
 
     // ───────────────────────── Button bindings ─────────────────────────
     private final ButtonBinder binder = new ButtonBinder();
@@ -38,12 +42,14 @@ public class Teleop extends OpMode {
     private final String[] options = {"Blue", "Red"};
     private int selectedOption = 0;
     private boolean isBlue;
-    private double[] goalPose = GOAL_POSE_BLUE;
 
     private boolean headingLock = false;
     private boolean intakeOn = false;
     private boolean rampDown = false;
     private double turretAngelOffset = 0;
+    double[] headingGoal = GOAL_POSE_BLUE;
+    double[] speedGoal = GOAL_POSE_BLUE_SPEED;
+    double flip;
 
 
     // ═════════════════════════ INIT ═════════════════════════
@@ -57,6 +63,7 @@ public class Teleop extends OpMode {
         ramp = new Ramp(robot.left_ramp_servo, robot.right_ramp_servo);
         gate = new Gate(robot.gate);
         turret = new Turret(robot.leftTurretServo, robot.rightTurretServo);
+        flywheel = new Flywheel(robot.flywheel, robot.flywheel2);
 
         bindControls();
 
@@ -66,22 +73,6 @@ public class Teleop extends OpMode {
 
     // ═════════════════════════ BUTTON BINDINGS ═════════════════════════
     private void bindControls() {
-
-        // Intake toggle
-        binder.onPress(() -> gamepad1.left_bumper,
-                instant(() -> {
-                    intakeOn = !intakeOn;
-                    if (intakeOn) intake.on();
-                    else intake.off();
-                }));
-
-        // Reverse intake while the trigger is held, then restore the toggle state
-        binder.whileHeld(() -> gamepad1.left_trigger > 0.5,
-                instant(intake::reverse),
-                instant(() -> {
-                    if (intakeOn) intake.on();
-                    else intake.off();
-                }));
 
         // Ramp toggle
         binder.onPress(() -> gamepad1.right_stick_button,
@@ -95,27 +86,25 @@ public class Teleop extends OpMode {
         binder.whileHeld(() -> gamepad1.y,
                 instant(() -> {
                     gate.open();
-                    intake.on();
                     transfer.on();
                 }),
                 instant(() -> {
                     gate.close();
-                    transfer.off();
-                    if (intakeOn) intake.on();
-                    else intake.off();
+                    transfer.reverse();
                 }));
 
         // Decrease turret angle offset
         binder.onPress(() -> gamepad2.left_bumper,
-                instant(() -> {
-                    turretAngelOffset -= 1;
-                }));
+                instant(() -> turretAngelOffset -= 1));
 
         // Increase turret angle offset
         binder.onPress(() -> gamepad2.right_bumper,
-                instant(() -> {
-                    turretAngelOffset += 1;
-                }));
+                instant(() -> turretAngelOffset += 1));
+    }
+    private void updateIntake() {
+        if (gamepad1.left_trigger > 0.5) intake.reverse();
+        else if (gamepad1.left_bumper || gamepad1.y) intake.on();
+        else intake.off();
     }
 
 
@@ -142,7 +131,9 @@ public class Teleop extends OpMode {
     @Override
     public void start() {
         isBlue = selectedOption == 0;
-        goalPose = isBlue ? GOAL_POSE_BLUE : GOAL_POSE_RED;
+        headingGoal = isBlue ? GOAL_POSE_BLUE : GOAL_POSE_RED;
+        speedGoal = isBlue ? GOAL_POSE_BLUE_SPEED : GOAL_POSE_RED_SPEED;
+        flip = isBlue ? 1 : -1;
 
         if (PoseStorage.lastAutoPose != null) {
             robot.follower.setPose(PoseStorage.lastAutoPose);
@@ -156,21 +147,16 @@ public class Teleop extends OpMode {
         robot.periodic();
 
         binder.update();
+        updateIntake();
         Scheduler.execute();
 
         // Drive
-        double flip = isBlue ? 1 : -1;
 
         turret.setAngleOffset(turretAngelOffset);
 
-        turret.update(robot, goalPose);
+        turret.update(robot, speedGoal, headingGoal);
 
-        robot.flywheel.setVelocity(
-                ShooterConstants.flywheelSpeed(turret.getDistanceToGoal())
-        );
-        robot.flywheel2.setVelocity(
-                ShooterConstants.flywheelSpeed(turret.getDistanceToGoal())
-        );
+        flywheel.spin(turret.getSpeedDistanceToGoal());
 
         DrivePowers powers = ManualDrive.fieldCentric(
                 flip * gamepad1.left_stick_y,
@@ -184,7 +170,7 @@ public class Teleop extends OpMode {
 
         telemetry.addData("Heading Lock", headingLock);
         telemetry.addData("Intake On", intakeOn);
-        telemetry.addData("Distance", turret.getDistanceToGoal());
+        telemetry.addData("Distance", turret.getHeadingDistanceToGoal());
         telemetry.addData("Loop Hz", robot.getLoopTimeHz());
         telemetry.update();
     }

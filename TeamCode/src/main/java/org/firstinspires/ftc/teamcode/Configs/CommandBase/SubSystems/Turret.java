@@ -16,6 +16,9 @@ public class Turret {
     private double virtualGoalX = 0;
     private double virtualGoalY = 0;
     private double turretAngleDeg = 0;
+    private double headingError = 0;
+    private double headingLockDistanceToGoal = 0;
+    private double speedDistanceToGoal = 0;
 
 
     // ───────────────────────── Gear Constants ─────────────────────────
@@ -58,30 +61,35 @@ public class Turret {
 
     // ═════════════════════════ UPDATE ═════════════════════════
     // Call every loop. Works out the virtual goal, shooting distance, and turret angle.
-    public void update(Robot robot, double[] goalPose) {
+    public void update(Robot robot, double[] headingGoalPose, double[] speedGoalPose) {
         double x = robot.follower.pose().x();
         double y = robot.follower.pose().y();
         double heading = robot.follower.pose().heading();
 
-        double goalY = y > 75 ? 97.0 : 47.0;
+        double headingGoalX = headingGoalPose[0];
+        double headingGoalY = y > 75 ? 95 : 55.0;
+        double speedGoalX = speedGoalPose[0];
+        double speedGoalY = y > 75 ? 95 : 47;
 
-        // Shift the goal against our velocity so the shot lands while moving
-        virtualGoalX = goalPose[0] - robot.follower.velocity().vx * BALL_FLIGHT_TIME;
-        virtualGoalY = goalY - robot.follower.velocity().vy * BALL_FLIGHT_TIME;
+        speedDistanceToGoal = Math.hypot(speedGoalX - x, speedGoalY - y);
 
-        distanceToGoal = Math.hypot(virtualGoalX - x, virtualGoalY - y);
+        double tof = 0.5;
+        double vgx = headingGoalX - robot.follower.velocity().vx * tof;
+        double vgy = headingGoalY - robot.follower.velocity().vy * tof;
 
-        turretAngleDeg = normalizeDeg(bearingToGoal(x, y, heading, virtualGoalX, virtualGoalY) + TURRET_ANGLE_OFFSET);
+        double dx = vgx - x;
+        double dy = vgy - y;
+
+        headingLockDistanceToGoal = Math.hypot(virtualGoalX - x, virtualGoalY - y);
+
+        turretAngleDeg = normalizeDeg(bearingToGoal(dx, dy, heading, virtualGoalX, virtualGoalY) + TURRET_ANGLE_OFFSET);
         aimAt(turretAngleDeg);
     }
 
 
     // ═════════════════════════ AIMING METHODS ═════════════════════════
     // Calculates the turret angle toward a field target
-    public static double bearingToGoal(double x, double y, double headingRad, double goalX, double goalY) {
-        double dx = goalX - x;
-        double dy = goalY - y;
-
+    public static double bearingToGoal(double dx, double dy, double headingRad, double goalX, double goalY) {
         double fieldBearingDeg = Math.toDegrees(Math.atan2(dy, dx));
 
         return normalizeDeg(fieldBearingDeg - Math.toDegrees(headingRad) + TURRET_ZERO_OFFSET_DEG);
@@ -98,8 +106,12 @@ public class Turret {
 
 
     // ═════════════════════════ GETTERS ═════════════════════════
-    public double getDistanceToGoal() {
-        return distanceToGoal;
+    public double getHeadingDistanceToGoal() {
+        return headingLockDistanceToGoal;
+    }
+
+    public double getSpeedDistanceToGoal() {
+        return speedDistanceToGoal;
     }
 
     public double getVirtualGoalX() {
