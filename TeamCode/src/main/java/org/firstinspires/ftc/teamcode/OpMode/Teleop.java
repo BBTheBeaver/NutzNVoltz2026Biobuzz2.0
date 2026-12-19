@@ -198,14 +198,22 @@ public class Teleop extends OpMode {
             transfer.reverse();
         }
 
+        if (intake.full()) {
+            full = true;
+        }
 
 
+        if(gamepad1.y){
+            full = false;
+        }
 
 
         if (gamepad1.left_trigger > 0.5) {
             intake.reverse();
+            full = false;
         } else if (gamepad1.a) {
             intake.slow();
+            full = false;
         } else if (gamepad1.y || gamepad1.left_bumper) {
             intake.on();
         } else {
@@ -213,6 +221,12 @@ public class Teleop extends OpMode {
         }
         //endregion
 
+        if(full){
+            intakeLight.green();
+        }
+        else{
+            intakeLight.red();
+        }
 
         //region Ramp
         if (gamepad1.rightStickButtonWasPressed()) {

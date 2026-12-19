@@ -41,7 +41,7 @@ public class FarAuto implements AutoRoutine {
     private final Pose start = poseFactory.of(63.7249, 132.8241, 90);
     private final Pose shoot1 = poseFactory.of(55, 125, 90);
     private final Pose flowerGetReady = poseFactory.of(44.78, 117, 90);
-    private final Pose flowerTake = poseFactory.of(44.78, 127.1, 90);
+    private final Pose flowerTake = poseFactory.of(44.78, 127.7, 90);
     private final Pose shoot2 = poseFactory.of(55, 125, 90);
     private final Pose park = poseFactory.of(11.6126, 120.4882, 5.9367);
 
@@ -90,7 +90,7 @@ public class FarAuto implements AutoRoutine {
                 sequential(
 
                         follow(robot.follower, shoot1()),
-                        waitUntil(seesTag),
+                        waitMs(5000),
                         waitMs(800),
                         shoot,
 
@@ -98,13 +98,15 @@ public class FarAuto implements AutoRoutine {
                         intakeOn,
                         rampDown,
                         waitMs(800),
-                        intakeOff,
-                        follow(robot.follower, flowerTake()),
+                        deadline(
+                                waitMs(1200),
+                                follow(robot.follower, flowerTake())
+                        ),
 
                         parallel(
                                 follow(robot.follower, shoot2()),
                                 sequential(
-                                        waitMs(200),
+                                        waitMs(500),
                                         rampUp,
                                         waitMs(500),
                                         intakeOff

@@ -2,6 +2,7 @@
 package org.firstinspires.ftc.teamcode.Configs.Autos;
 
 import static com.pedropathing.api.Paths.curve;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -30,9 +31,10 @@ public class ParkAuto implements AutoRoutine {
 
     // ═════════════════════════ PATH POSES ═════════════════════════
 
-    private final Pose start = poseFactory.of(9, 132.4562, 270);
-    private final Pose path1Top = poseFactory.of(12.5936, 119.3795, 270);
-    private final Pose path1Bottom = poseFactory.of(12.5936, 90, 270);
+    private final Pose start = poseFactory.of(23.8731, 132.3843, 270);
+    private final Pose path1 = poseFactory.of(13, 132.3843, 270);
+    private final Pose point2Bottom = poseFactory.of(13, 95, 270);
+    private final Pose point2Top = poseFactory.of(13, 119, 270);
 
 
     // ═════════════════════════ AUTO SETTINGS ═════════════════════════
@@ -68,7 +70,9 @@ public class ParkAuto implements AutoRoutine {
         Ramp ramp = new Ramp(robot.left_ramp_servo, robot.right_ramp_servo);
 
         return sequential(
-                follow(robot.follower, Path1())
+                follow(robot.follower, path1()),
+                waitMs(25000),
+                follow(robot.follower,path2())
         );
     }
 
@@ -76,11 +80,15 @@ public class ParkAuto implements AutoRoutine {
     // ═════════════════════════ PATHS ═════════════════════════
 
 
-    public Path Path1() {
-        if (AutoConfig.parkTop) {
-            return Paths.curve(m(start), m(path1Top), m(path1Top)).linear(m(start), m(path1Top));
+    public Path path1() {
+        return Paths.line(m(start), m(path1)).constant(m(path1));
+    }
+
+    public Path path2() {
+        if(AutoConfig.parkTop){
+            return Paths.line(m(path1), m(point2Top)).constant(m(point2Top));
         }
-        return curve(m(start), m(path1Top), m(path1Bottom)).linear(m(start), m(path1Bottom));
+        return Paths.line(m(path1), m(point2Bottom)).constant(m(point2Bottom));
     }
 
 }

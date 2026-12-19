@@ -51,7 +51,7 @@ public class SoloAuto implements AutoRoutine {
     private final Pose gardenDriveShootSegment3Start = poseFactory.of(55, 125, 52.0024);
     private final Pose gardenDriveShootSegment3End = poseFactory.of(55, 125, 90);
     private final Pose flowerGetReady = poseFactory.of(44.78, 117, 90);
-    private final Pose flowerTake1 = poseFactory.of(44.783, 127.2, 90);
+    private final Pose flowerTake1 = poseFactory.of(44.783, 127.4, 90);
     private final Pose flowerToShoot = poseFactory.of(55, 125, 90);
     private final Pose driveToFlower = poseFactory.of(22.5336, 46.9187, -180);
     private final Pose driveToFlowerControl1 = poseFactory.of(50.058, 113.3173, 0);
@@ -120,7 +120,7 @@ public class SoloAuto implements AutoRoutine {
         return deadline(
                 sequential(
                         waitUntil(upToSpeed),
-                        waitMs(100),
+                        waitMs(200),
                         shoot,
 
                         intakeOn,
@@ -136,6 +136,7 @@ public class SoloAuto implements AutoRoutine {
                         intakeOff,
                         follow(robot.follower, gardenDriveShoot()),
 
+                        waitMs(200),
                         shoot,
 
                         follow(robot.follower, flowerGetReady()),
@@ -149,7 +150,7 @@ public class SoloAuto implements AutoRoutine {
                         parallel(
                                 follow(robot.follower, flowerToShoot()),
                                 sequential(
-                                        waitMs(100),
+                                        waitMs(500),
                                         rampUp,
                                         waitMs(500),
                                         intakeOff
@@ -166,6 +167,7 @@ public class SoloAuto implements AutoRoutine {
                                 waitMs(1500),
                                 follow(robot.follower, flowerTake2())
                         ),
+
                         parallel(
                                 follow(robot.follower, flowerToShoot2()),
                                 sequential(
@@ -178,7 +180,6 @@ public class SoloAuto implements AutoRoutine {
                         waitMs(200),
                         shoot,
 
-                        follow(robot.follower, driveToPark()),
                         follow(robot.follower, park())
 
                 ),
@@ -194,7 +195,7 @@ public class SoloAuto implements AutoRoutine {
     }
 
     public Path intakeGarden() {
-        return Paths.line(m(gardenPosition), m(intakeGarden)).constant(m(intakeGarden)).with(PedroConstants.foresightConfig.maxPathSpeed.at(0.4));
+        return Paths.line(m(gardenPosition), m(intakeGarden)).constant(m(intakeGarden)).with(PedroConstants.foresightConfig.maxPathSpeed.at(0.25 ));
     }
 
     public Path gardenDriveShoot() {
@@ -225,14 +226,14 @@ public class SoloAuto implements AutoRoutine {
         return Paths.curve(m(flowerTake2), m(flowerToShoot2Control1), m(flowerToShoot2Control2), m(flowerToShoot2Control3), m(flowerToShoot2Control4), m(flowerToShoot2)).heading(Interpolator.piecewise().until(0.0845, Interpolator.constant(m(flowerToShoot2Segment1Heading))).until(0.1904, Interpolator.linear(m(flowerToShoot2Segment2Start), m(flowerToShoot2Segment2End))).until(0.9272, Interpolator.tangent).until(1, Interpolator.linear(m(flowerToShoot2Segment4Start), m(flowerToShoot2Segment4End))));
     }
     public Path driveToPark() {
-        return Paths.line(m(flowerToShoot2), m(driveToFlower)).reverseTangent();
+        return Paths.line(m(flowerToShoot2), m(driveToPark)).reverseTangent();
     }
 
     public Path park() {
         if(AutoConfig.parkTop){
-            return Paths.line(m(driveToFlower), m(parkTop)).constant(m(parkTop));
+            return Paths.line(m(flowerToShoot2), m(parkTop)).constant(m(parkTop));
         }
-        return Paths.line(m(driveToFlower), m(parkBottom)).constant(m(parkBottom));
+        return Paths.line(m(flowerToShoot2), m(parkBottom)).constant(m(parkBottom));
     }
 
 }
