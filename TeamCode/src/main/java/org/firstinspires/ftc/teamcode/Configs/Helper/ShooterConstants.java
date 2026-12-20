@@ -11,7 +11,7 @@ public class ShooterConstants {
     private static final double[] SPEEDS   = {655, 675, 695, 700}; // replace with your tested values
 
     private static final double D_MIN = 10;     // smallest distance you'll shoot from
-    private static final double D_MAX = 80;
+    private static final double D_MAX = 120;
     private static final double MIN_SPEED = 0;  // placeholders, use your tested values
     private static final double MAX_SPEED = 5000;
 
@@ -53,6 +53,12 @@ public class ShooterConstants {
         }
 
         return speeds[last];
+    }
+
+    public static double hoodAngle(double distance){
+        double clampedDistance = clamp(distance, D_MIN, D_MAX);
+        double angle = (((0.00007175961 * clampedDistance - 0.01386025) * clampedDistance + 0.9940771) * clampedDistance - 31.35145) * clampedDistance + 367.01885;
+        return clamp(angle, 0, 1);
     }
 
 

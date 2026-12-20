@@ -6,14 +6,17 @@ import static org.firstinspires.ftc.teamcode.Configs.Globals.Constants.*;
 import static org.firstinspires.ftc.teamcode.Configs.Globals.Constants.GOAL_POSE_BLUE_SPEED;
 import static org.firstinspires.ftc.teamcode.Configs.Globals.Constants.GOAL_POSE_RED_SPEED;
 
+import com.pedropathing.api.PoseFactory;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Scheduler;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Flywheel;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Gate;
+import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Hood;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Intake;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Ramp;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Transfer;
@@ -34,6 +37,7 @@ public class Teleop extends OpMode {
     private Gate gate;
     private Turret turret;
     private Flywheel flywheel;
+    private Hood hood;
 
     // ───────────────────────── Button bindings ─────────────────────────
     private final ButtonBinder binder = new ButtonBinder();
@@ -50,6 +54,7 @@ public class Teleop extends OpMode {
     double[] headingGoal = GOAL_POSE_BLUE;
     double[] speedGoal = GOAL_POSE_BLUE_SPEED;
     double flip;
+    private final PoseFactory mirroredFactory = PoseFactory.radians().mirrorX(70.75).mirrorY(70.75);
 
 
     // ═════════════════════════ INIT ═════════════════════════
@@ -64,6 +69,7 @@ public class Teleop extends OpMode {
         gate = new Gate(robot.gate);
         turret = new Turret(robot.leftTurretServo, robot.rightTurretServo);
         flywheel = new Flywheel(robot.flywheel, robot.flywheel2);
+        hood = new Hood(robot.hood);
 
         bindControls();
 
@@ -91,6 +97,11 @@ public class Teleop extends OpMode {
                 instant(() -> {
                     gate.close();
                     transfer.reverse();
+                }));
+
+        binder.onPress(() -> gamepad2.x,
+                instant(() -> {
+                    robot.follower.setPose(m(RESET_GARDEN));
                 }));
 
         // Decrease turret angle offset
@@ -156,6 +167,7 @@ public class Teleop extends OpMode {
 
         turret.update(robot, speedGoal, headingGoal);
 
+        hood.setPosition(turret.getSpeedDistanceToGoal());
         flywheel.spin(turret.getSpeedDistanceToGoal());
 
         DrivePowers powers = ManualDrive.fieldCentric(
@@ -173,5 +185,12 @@ public class Teleop extends OpMode {
         telemetry.addData("Distance", turret.getHeadingDistanceToGoal());
         telemetry.addData("Loop Hz", robot.getLoopTimeHz());
         telemetry.update();
+    }
+
+    private Pose m(Pose pose) {
+        if (isBlue) {
+            return mirroredFactory.of(pose.x(), pose.y(), pose.heading());
+        }
+        return pose;
     }
 }

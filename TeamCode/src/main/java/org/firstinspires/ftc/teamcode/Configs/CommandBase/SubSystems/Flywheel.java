@@ -27,11 +27,7 @@ public class Flywheel {
 
     // ═════════════════════════ FLYWHEEL CONTROL METHODS ═════════════════════════
 
-    // Spins up the flywheel
-    public void spinUp() {
-        motor.setVelocity(LAUNCHER_TARGET_VELOCITY);
-        motor2.setVelocity(LAUNCHER_TARGET_VELOCITY);
-    }
+
 
     public void spin(double distanceToGoal){
         motor.setVelocity(ShooterConstants.flywheelSpeed(distanceToGoal));

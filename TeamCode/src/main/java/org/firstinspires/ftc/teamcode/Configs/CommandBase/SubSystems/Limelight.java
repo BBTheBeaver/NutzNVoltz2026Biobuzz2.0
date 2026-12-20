@@ -61,4 +61,8 @@ public class Limelight {
     public Command waitForTag(boolean blue) {
         return waitUntil(() -> hasTag(blue));
     }
+    public void setPipeline(int pipeline){
+        limelight.pipelineSwitch(pipeline);
+    }
+
 }

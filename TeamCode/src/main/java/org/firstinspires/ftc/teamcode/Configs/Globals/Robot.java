@@ -47,6 +47,7 @@ public class Robot {
     public final DcMotor transfer;
     public final NormalizedColorSensor colorSensor;
     public final Servo intakeLight;
+    public final Servo hood;
 
 
     // ───────────────────────── Hardware: Ramp ─────────────────────────
@@ -96,6 +97,7 @@ public class Robot {
         right_ramp_servo = hw.get(Servo.class, "rightRampServo");
 
         gate = hw.get(Servo.class, "gate");
+        hood = hw.get(Servo.class, "hood");
 
         limelight = hw.get(Limelight3A.class, "limelight");
         colorSensor = hw.get(NormalizedColorSensor.class, "colorSensor");
