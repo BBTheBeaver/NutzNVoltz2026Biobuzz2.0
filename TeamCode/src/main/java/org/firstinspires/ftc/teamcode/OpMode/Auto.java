@@ -5,9 +5,11 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.Configs.Autos.AutoRoutine;
-import org.firstinspires.ftc.teamcode.Configs.Autos.FarAuto;
+import org.firstinspires.ftc.teamcode.Configs.Autos.ClosePartnerAuto;
+import org.firstinspires.ftc.teamcode.Configs.Autos.FarPartnerAuto;
 import org.firstinspires.ftc.teamcode.Configs.Autos.ParkAuto;
 import org.firstinspires.ftc.teamcode.Configs.Autos.SoloAuto;
+import org.firstinspires.ftc.teamcode.Configs.Autos.SoloAutoWithCamera;
 import org.firstinspires.ftc.teamcode.Configs.Helper.AutoConfig;
 import org.firstinspires.ftc.teamcode.Configs.Helper.PoseStorage;
 import org.firstinspires.ftc.teamcode.Configs.Globals.Robot;
@@ -29,15 +31,20 @@ public class Auto extends OpMode {
 
     // ───────────────────────── Autos ─────────────────────────
     private final AutoRoutine[] red_autos = {
-            new FarAuto(false),
             new SoloAuto(false),
+            new SoloAutoWithCamera(false),
+            new FarPartnerAuto(false),
+            new ClosePartnerAuto(false),
             new ParkAuto(false)
+
             // Add more autos here
     };
 
     private final AutoRoutine[] blue_auto = {
-            new FarAuto(true),
             new SoloAuto(true),
+            new SoloAutoWithCamera(true),
+            new FarPartnerAuto(true),
+            new ClosePartnerAuto(true),
             new ParkAuto(true)
             // Add more autos here
     };

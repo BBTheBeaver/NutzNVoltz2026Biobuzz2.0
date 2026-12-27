@@ -60,7 +60,7 @@ public class ParkAuto implements AutoRoutine {
 
     @Override
     public Command build(Robot robot) {
-        Flywheel flywheel = new Flywheel(robot.flywheel);
+        Flywheel flywheel = new Flywheel(robot.flywheel, robot.flywheel2);
         Intake intake = new Intake(robot.intake);
         Ramp ramp = new Ramp(robot.left_ramp_servo, robot.right_ramp_servo);
 

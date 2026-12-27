@@ -2,8 +2,11 @@
 package org.firstinspires.ftc.teamcode.Configs.Autos;
 
 import static com.pedropathing.api.Paths.curve;
+import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
+import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
@@ -17,13 +20,19 @@ import com.pedropathing.paths.Path;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.Commands.Shoot;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Flywheel;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Gate;
+import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Hood;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Intake;
+import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Limelight;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Ramp;
 import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Transfer;
+import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Turret;
+import org.firstinspires.ftc.teamcode.Configs.Globals.Constants;
 import org.firstinspires.ftc.teamcode.Configs.Helper.AutoConfig;
 import org.firstinspires.ftc.teamcode.Configs.Globals.Robot;
 
-public class FarAuto implements AutoRoutine {
+import java.util.function.BooleanSupplier;
+
+public class FarPartnerAuto implements AutoRoutine {
 
     // ═════════════════════════ POSE FACTORIES ═════════════════════════
 
@@ -33,26 +42,28 @@ public class FarAuto implements AutoRoutine {
 
     // ═════════════════════════ PATH POSES ═════════════════════════
 
-    private final Pose start = poseFactory.of(63.4796, 133.1919, 90);
+    private final Pose start = poseFactory.of(63.8755, 132.082, 90);
+    private final Pose waitForTip = poseFactory.of(46.82, 121.8945, 90);
+    private final Pose flowerTake = poseFactory.of(46.6606, 128.5607, 90);
+    private final Pose readyToPark = poseFactory.of(46.5407, 121.89, 90);
 
-    private final Pose path1 = poseFactory.of(47.1716, 122, 90);
-    private final Pose point2 = poseFactory.of(47.0401, 130.017, 90);
+    private final Pose driveToPark = poseFactory.of(11.1742, 75.7821, 48.3167);
+    private final Pose parkTop = poseFactory.of(10.929, 119.679, 0);
+    private final Pose parkBottom = poseFactory.of(10.929, 95, 0);
 
-    private final Pose point3 = poseFactory.of(58.8784, 130, 90);
-    private final Pose point3Control1 = poseFactory.of(55.7371, 109.9929, 0);
-
-    private final Pose point4Start = poseFactory.of(58.8784, 132.2829, 90);
-    private final Pose point4Top = poseFactory.of(11.6707, 121.5026, 0);
-    private final Pose point4Bottom = poseFactory.of(11.6707, 90, 0);
-    private final Pose point4Control1 = poseFactory.of(61.0535, 104.6039, 0);
 
 
     // ═════════════════════════ AUTO SETTINGS ═════════════════════════
 
     private final boolean blue;
+    private final double[] goal;
+    private final double[] speedGoal;
 
-    public FarAuto(boolean blue) {
+
+    public FarPartnerAuto(boolean blue) {
         this.blue = blue;
+        this.goal = blue ? Constants.GOAL_POSE_BLUE : Constants.GOAL_POSE_RED;
+        this.speedGoal = blue ? Constants.GOAL_POSE_BLUE_SPEED : Constants.GOAL_POSE_RED_SPEED;
     }
 
 
@@ -74,11 +85,14 @@ public class FarAuto implements AutoRoutine {
     // ═════════════════════════ AUTO BUILD ═════════════════════════
 
     public Command build(Robot robot) {
-        Flywheel flywheel = new Flywheel(robot.flywheel);
+        Flywheel flywheel = new Flywheel(robot.flywheel, robot.flywheel2);
         Intake intake = new Intake(robot.intake);
         Transfer transfer = new Transfer(robot.transfer);
         Ramp ramp = new Ramp(robot.left_ramp_servo, robot.right_ramp_servo);
         Gate gate = new Gate(robot.gate);
+        Turret turret = new Turret(robot.leftTurretServo, robot.rightTurretServo);
+        Hood hood = new Hood(robot.hood);
+        Limelight limelight = new Limelight(robot.limelight);
 
         Command rampDown = instant(ramp::down);
         Command rampUp = instant(ramp::up);
@@ -86,55 +100,77 @@ public class FarAuto implements AutoRoutine {
         Command intakeOff = instant(intake::off);
         Command shoot = Shoot.auto(gate, intake, transfer);
 
+        BooleanSupplier seesTag = () -> limelight.hasTag(blue);
+
+        Command aimAndSpin = infinite(() -> {
+            turret.update(robot, goal, speedGoal);
+            flywheel.spin(turret.getSpeedDistanceToGoal());
+            hood.setPosition(turret.getSpeedDistanceToGoal());
+        });
+
+        Command parkRoutine;
+
+        if (AutoConfig.parkTop) {
+            parkRoutine = follow(robot.follower, park());
+        } else {
+            parkRoutine = sequential(
+                    follow(robot.follower, driveToPark()),
+                    follow(robot.follower, park())
+            );
+        }
+
         return deadline(
                 sequential(
+                        follow(robot.follower, waitForTip()),
+                        rampDown,
+                        waitUntil(seesTag),
                         shoot,
 
-                        follow(robot.follower, path1()),
-                        parallel(
-                                rampDown,
-                                follow(robot.follower, path2()),
-                                intakeOn
-                        ),
+                        intakeOn,
+                        follow(robot.follower, flowerTake()),
                         waitMs(1000),
+
+                        shoot,
                         intakeOff,
 
-                        parallel(
-                                follow(robot.follower, path3()),
-                                sequential(
-                                        waitMs(100),
-                                        rampUp
-                                )
-                        ),
+                        follow(robot.follower, readyToPark()),
+                        rampUp,
 
-                        shoot,
+                        parkRoutine
 
-                        follow(robot.follower, path4())
-
+                        //add Park
                 ),
-                SpinFlywheel.on(flywheel)
+                aimAndSpin
+
         );
     }
 
 
     // ═════════════════════════ PATHS ═════════════════════════
 
-    public Path path1() {
-        return Paths.line(start, path1).constant(path1);
+    public Path waitForTip() {
+        return Paths.line(start, waitForTip).constant(waitForTip);
     }
 
-    public Path path2() {
-        return Paths.line(path1, point2).constant(point2);
+    public Path flowerTake() {
+        return Paths.line(waitForTip, flowerTake).constant(flowerTake);
     }
 
-    public Path path3() {
-        return Paths.curve(point2, point3Control1, point3).constant(point3);
+    public Path readyToPark() {
+        return Paths.line(flowerTake, readyToPark).constant(readyToPark);
     }
 
-    public Path path4() {
+
+    public Path driveToPark() {
+        return Paths.line(m(driveToPark), m(driveToPark)).reverseTangent();
+    }
+
+    public Path park() {
         if (AutoConfig.parkTop) {
-            return curve(m(point4Start), m(point4Control1), m(point4Top)).linear(m(point4Start), m(point4Top));
+            return Paths.line(m(driveToPark), m(parkTop)).constant(m(parkTop));
         }
-        return curve(m(point4Start), m(point4Control1), m(point4Bottom)).linear(m(point4Start), m(point4Bottom));
+        return Paths.line(m(driveToPark), m(parkBottom)).constant(m(parkBottom));
     }
+
+
 }

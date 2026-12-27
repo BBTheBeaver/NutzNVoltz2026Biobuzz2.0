@@ -28,6 +28,7 @@ import org.firstinspires.ftc.teamcode.Configs.CommandBase.SubSystems.Turret;
 import org.firstinspires.ftc.teamcode.Configs.Globals.Constants;
 import org.firstinspires.ftc.teamcode.Configs.Helper.AutoConfig;
 import org.firstinspires.ftc.teamcode.Configs.Globals.Robot;
+import org.firstinspires.ftc.teamcode.pedro.PedroConstants;
 
 public class SoloAuto implements AutoRoutine {
 
@@ -41,6 +42,7 @@ public class SoloAuto implements AutoRoutine {
 
     private final Pose start = poseFactory.of(55.0581, 6.2416, 90);
     private final Pose intakeGarden = poseFactory.of(8.5286, 6.6, 180);
+    private final Pose intakeGardenSlowStart = poseFactory.of(20, 6.47, 180);
     private final Pose gardenDriveShoot = poseFactory.of(46.6213, 120.9297, 90);
     private final Pose gardenDriveShootControl1 = poseFactory.of(26.735, 81.7976, 0);
     private final Pose gardenDriveShootSegment1Start = poseFactory.of(46.6213, 120.9297, 180);
@@ -160,6 +162,8 @@ public class SoloAuto implements AutoRoutine {
                                         intakeOff
                                 )
                         ),
+                        shoot,
+
                         rampUp,
                         parkRoutine
                 ),
@@ -171,7 +175,14 @@ public class SoloAuto implements AutoRoutine {
     // ═════════════════════════ PATH 1–5 ═════════════════════════
 
     public Path intakeGarden() {
-        return Paths.line(start, intakeGarden).constant(intakeGarden);
+        Path fast = Paths.line(start, intakeGardenSlowStart)
+                .constant(intakeGardenSlowStart);
+
+        Path slow = Paths.line(intakeGardenSlowStart, intakeGarden)
+                .constant(intakeGarden)
+                .with(PedroConstants.foresightConfig.maxPathSpeed.at(0.4));
+
+        return Paths.path(fast, slow);
     }
 
     public Path gardenDriveShoot() {
@@ -204,4 +215,5 @@ public class SoloAuto implements AutoRoutine {
         }
         return Paths.line(m(driveToPark), m(parkBottom)).constant(m(parkBottom));
     }
+
 }
