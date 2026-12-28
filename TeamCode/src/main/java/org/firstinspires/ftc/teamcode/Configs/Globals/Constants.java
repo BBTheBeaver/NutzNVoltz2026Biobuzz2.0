@@ -25,8 +25,8 @@ public class Constants {
     public static final double GATE_OPEN = 90.0 / 300.0;
     public static final double GATE_CLOSE = 0.0 / 300.0;
 
-    public static final double RAMP_DOWN = 90.0 / 300.0;
-    public static final double RAMP_UP = 0.0 / 300.0;
+    public static final double RAMP_DOWN = 1;
+    public static final double RAMP_UP = 0.4;
 
     private static final PoseFactory poseFactory = PoseFactory.degrees();
     public static final Pose RESET_GARDEN = poseFactory.of(6.5, 8.5, 270);

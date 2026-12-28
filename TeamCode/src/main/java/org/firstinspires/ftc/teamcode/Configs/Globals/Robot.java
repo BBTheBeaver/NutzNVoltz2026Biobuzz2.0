@@ -106,14 +106,15 @@ public class Robot {
         shooterLight = hw.get(Servo.class, "shooterLight");
 
         leftTurretServo = hw.get(Servo.class, "leftTurretServo");
-        rightTurretServo = hw.get(Servo.class, "rightTurretSErvo");
+        rightTurretServo = hw.get(Servo.class, "rightTurretServo");
 
 
         // Motor and servo configuration
         intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         transfer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        transfer.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        rightTurretServo.setDirection(Servo.Direction.REVERSE);
+
 
         left_ramp_servo.setDirection(Servo.Direction.REVERSE);
 
@@ -131,6 +132,12 @@ public class Robot {
 
         left_ramp_servo.setPosition(RAMP_UP);
         right_ramp_servo.setPosition(RAMP_UP);
+
+        leftTurretServo.setDirection(Servo.Direction.REVERSE);
+        rightTurretServo.setDirection(Servo.Direction.REVERSE);
+
+        leftTurretServo.setPosition(0);
+        rightTurretServo.setPosition(0);
 
 
         // Vision initialization
