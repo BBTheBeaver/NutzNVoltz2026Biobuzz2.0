@@ -30,8 +30,8 @@ public class Flywheel {
 
 
     public void spin(double distanceToGoal){
-        motor.setVelocity(ShooterConstants.flywheelSpeed(distanceToGoal));
-        motor2.setVelocity(ShooterConstants.flywheelSpeed(distanceToGoal));
+        motor.setVelocity(660);//ShooterConstants.flywheelSpeed(distanceToGoal));
+        motor2.setVelocity(660);//ShooterConstants.flywheelSpeed(distanceToGoal));
     }
 
     // Stops the flywheel

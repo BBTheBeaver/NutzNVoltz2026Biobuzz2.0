@@ -113,9 +113,16 @@ public class Teleop extends OpMode {
                 instant(() -> turretAngelOffset += 1));
     }
     private void updateIntake() {
-        if (gamepad1.left_trigger > 0.5) intake.reverse();
-        else if (gamepad1.left_bumper || gamepad1.y) intake.on();
-        else intake.off();
+        if (gamepad1.left_trigger > 0.5) {
+            intake.reverse();
+        }
+        else if (gamepad1.left_bumper || gamepad1.y) {
+            intake.on();
+        }
+        else {
+            intake.off();
+        }
+
     }
 
 
@@ -165,25 +172,37 @@ public class Teleop extends OpMode {
 
         turret.setAngleOffset(turretAngelOffset);
 
-        turret.update(robot, speedGoal, headingGoal);
+        turret.update(robot, headingGoal, speedGoal);
 
         hood.setPosition(turret.getSpeedDistanceToGoal());
-        flywheel.spin(turret.getSpeedDistanceToGoal());
+        flywheel.spin(840);
 
         DrivePowers powers = ManualDrive.fieldCentric(
                 flip * gamepad1.left_stick_y,
                 flip * gamepad1.left_stick_x,
-                gamepad1.right_stick_x,
+                -gamepad1.right_stick_x,
                 robot.follower.pose().heading()
         );
 
         robot.follower.manual(powers);
 
 
-        telemetry.addData("Heading Lock", headingLock);
-        telemetry.addData("Intake On", intakeOn);
-        telemetry.addData("Distance", turret.getHeadingDistanceToGoal());
-        telemetry.addData("Loop Hz", robot.getLoopTimeHz());
+        telemetry.update();
+        telemetry.addLine("=== SHOOTER & AIM ===");
+        telemetry.addData("Actual Speed", "%.1f", robot.flywheel.getVelocity());
+        telemetry.addData("Heading Lock", headingLock ? "ON" : "OFF");
+
+        telemetry.addLine("=== POSE & LOOP ===");
+        telemetry.addData("Alliance", isBlue ? "Blue" : "Red");
+        telemetry.addData("Pose (X, Y)", "%.1f, %.1f", robot.follower.pose().x(), robot.follower.pose().y());
+        telemetry.addData("Heading (deg)", "%.1f", Math.toDegrees(robot.follower.pose().heading()));
+        telemetry.addData("Loop Hz", "%.1f", robot.getLoopTimeHz());
+
+        telemetry.addLine("=== INTAKE & RAMP ===");
+        telemetry.addData("Intake State", intakeOn ? "ON" : "OFF");
+
+        telemetry.addLine("=== RESETS ===");
+        telemetry.addLine("Dpad Down: Garden | Dpad Up: Top | Dpad Left/Right: Goal");
         telemetry.update();
     }
 
