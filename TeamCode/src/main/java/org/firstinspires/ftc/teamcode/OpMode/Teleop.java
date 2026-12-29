@@ -156,6 +156,7 @@ public class Teleop extends OpMode {
         if (PoseStorage.lastAutoPose != null) {
             robot.follower.setPose(PoseStorage.lastAutoPose);
         }
+        transfer.reverse();
     }
 
 
