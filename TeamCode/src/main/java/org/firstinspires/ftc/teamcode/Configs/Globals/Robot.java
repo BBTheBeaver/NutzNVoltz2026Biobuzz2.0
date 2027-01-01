@@ -4,6 +4,7 @@ package org.firstinspires.ftc.teamcode.Configs.Globals;
 import static com.qualcomm.hardware.lynx.LynxModule.DebugGroup.I2C;
 import static org.firstinspires.ftc.teamcode.Configs.Globals.Constants.*;
 
+import com.pedropathing.controllers.PIDController;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.utils.Timer;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
@@ -121,10 +122,12 @@ public class Robot {
         flywheel2.setDirection(DcMotorSimple.Direction.REVERSE);
 
         flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        flywheel.setPIDFCoefficients(
-                DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(52.6, 0, 0, 11.7)
-        );
+
+
+        flywheel2.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
+
+
 
 
         // Initial servo positions
@@ -133,11 +136,9 @@ public class Robot {
         left_ramp_servo.setPosition(RAMP_UP);
         right_ramp_servo.setPosition(RAMP_UP);
 
-        leftTurretServo.setDirection(Servo.Direction.REVERSE);
-        rightTurretServo.setDirection(Servo.Direction.REVERSE);
 
-        leftTurretServo.setPosition(0);
-        rightTurretServo.setPosition(0);
+        leftTurretServo.setPosition(0.5);
+        rightTurretServo.setPosition(0.5);
 
 
         // Vision initialization
